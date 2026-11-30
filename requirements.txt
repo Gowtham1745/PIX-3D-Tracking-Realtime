@@ -1,0 +1,23 @@
+# MotionBridge Tracker Dependencies
+# Python 3.10 - 3.12 compatible
+
+# Core Computer Vision
+opencv-python==4.10.0.84
+mediapipe==0.10.14
+numpy==1.26.4
+
+# Configuration
+python-dotenv==1.0.1
+
+# Optional: One-Euro Filter (for advanced smoothing)
+# one-euro-filter==1.0.0  # Uncomment if needed
+
+# Optional: NVIDIA AI Integration (requires NVIDIA_API_KEY)
+# nvidia-nemotron==1.0.0  # Placeholder - install per NVIDIA docs when available
+
+# Development / Testing (not required for runtime)
+# pytest==8.3.2
+# pytest-cov==5.0.0
+# black==24.8.0
+# ruff==0.6.5
+# mypy==1.11.2
