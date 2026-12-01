@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PIX Character Lab · Rig Diagnostics</title>
+<style>
+:root{color-scheme:light;--bg:#f3f1f7;--panel:#fff;--ink:#252333;--muted:#777487;--line:#e6e2ed;--accent:#66528f;--soft:#f7f5fb}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(140deg,#f8f7fb,#ece9f3);font:15px/1.5 Inter,ui-sans-serif,system-ui;color:var(--ink)}
+main{max-width:1320px;margin:auto;padding:28px 22px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}.brand{font-weight:800;letter-spacing:.02em}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:6px 10px;background:#fff}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 8px;letter-spacing:-.04em}.intro{color:var(--muted);max-width:760px;margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(290px,.8fr);gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 12px 34px #2d26400d;overflow:hidden}
+.viewer{position:relative;min-height:620px;background:radial-gradient(ellipse at 50% 35%,#f4f0fb,#ddd7e9 78%)}canvas{display:block;width:100%;height:620px}.viewer-label{position:absolute;top:16px;left:16px;padding:8px 12px;border:1px solid #ffffffb8;background:#ffffffd9;border-radius:12px;font-size:11px;letter-spacing:.12em;font-weight:800;color:#5b4c7d}
+.controls{padding:22px;display:flex;flex-direction:column;gap:16px}.controls h2{font-size:16px;margin:0 0 6px}.muted{color:var(--muted);font-size:13px;margin:0}
+select,button{font:inherit;border-radius:11px;padding:11px 13px;border:1px solid var(--line);background:#fff;color:var(--ink)}button{cursor:pointer;font-weight:700}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:11px}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{font-size:19px}
+.notice{border:1px solid #eadbb9;background:#fffaf0;color:#735522;border-radius:13px;padding:12px;font-size:12px}
+.status{font-size:13px;color:#5c5570;background:var(--soft);padding:10px 12px;border-radius:11px;min-height:40px}
+.checks{display:grid;gap:8px}.check{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f0edf4;padding:8px 0;font-size:13px}.ok{color:#28745c;font-weight:700}.pending{color:#98712a;font-weight:700}
+footer{margin-top:18px;color:var(--muted);font-size:12px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.viewer{min-height:460px}canvas{height:460px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">PIX / CHARACTER LAB</div><div class="tag">SEPARATE RIG ASSET TEST · EXPERIMENTAL</div></div>
+<h1>Humanoid character rig diagnostics</h1>
+<p class="intro">Real, skinned Quaternius game-character assets — not procedural sphere geometry. Inspect the male and female humanoid rigs, orbit the model, reveal the skeleton and run a simple joint-motion sanity check.</p>
+<div class="layout">
+<section class="panel viewer"><div class="viewer-label">LIVE 3D ASSET VIEWPORT</div><canvas id="view"></canvas></section>
+<aside class="panel controls">
+<div><h2>Character selection</h2><p class="muted">Switch between the two licensed base characters.</p></div>
+<select id="character"><option value="male">Male · Superhero base</option><option value="female">Female · Superhero base</option></select>
+<div class="btnrow"><button class="primary" id="load">Load character</button><button id="skeleton">Show skeleton</button><button id="rotate">Auto rotate: off</button></div>
+<div class="btnrow"><button id="pose">Test joint motion</button><button id="reset">Reset pose</button></div>
+<div class="statgrid">
+<div class="stat"><small>Rig joints</small><b id="bones">—</b></div>
+<div class="stat"><small>Skinned meshes</small><b id="meshes">—</b></div>
+<div class="stat"><small>Morph targets</small><b id="morphs">—</b></div>
+<div class="stat"><small>Animation clips</small><b id="clips">—</b></div>
+</div>
+<div class="status" id="status">Loading character assets…</div>
+<div><h2>Rig validation</h2><div class="checks">
+<div class="check"><span>GLTF file loaded</span><b id="cLoad" class="pending">Pending</b></div>
+<div class="check"><span>Skinned mesh + skeleton</span><b id="cSkin" class="pending">Pending</b></div>
+<div class="check"><span>Finger joint chains</span><b id="cFingers" class="pending">Pending</b></div>
+<div class="check"><span>Facial blendshapes</span><b id="cFace" class="pending">Not included</b></div>
+<div class="check"><span>Webcam retargeting</span><b class="pending">Next integration stage</b></div>
+</div></div>
+<div class="notice"><b>Honest asset status:</b> the source models contain a 65-joint humanoid rig with finger chains and skinned meshes. They do not ship with facial morph targets or animation clips. Facial-expression retargeting must be added and tested before calling this a complete face rig.</div>
+<p class="muted">Mouse drag: orbit · Scroll: zoom · Right-drag: pan</p>
+</aside></div>
+<footer>Asset: Quaternius Universal Base Characters · CC0 1.0 Universal · Source and provenance recorded in character-assets/ASSET-SOURCE.md.</footer>
+</main>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+const canvas=document.querySelector('#view'),status=document.querySelector('#status');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color('#ded8e9');
+const camera=new THREE.PerspectiveCamera(35,1,.01,100);camera.position.set(0,1.0,4.2);
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a91aa,2.0));
+const key=new THREE.DirectionalLight(0xffffff,3.1);key.position.set(-3,5,5);scene.add(key);
+const fill=new THREE.DirectionalLight(0xd9d1ff,1.4);fill.position.set(4,2,-3);scene.add(fill);
+const floor=new THREE.GridHelper(8,32,0xb2a8c5,0xc9c2d7);floor.position.y=0;scene.add(floor);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,1,0);
+const loader=new GLTFLoader();let current=null,helper=null,mixer=null,autoRotate=false,poseOn=false,baseRotations=new Map();
+const urls={male:'./assets/characters/Superhero_Male_FullBody.gltf',female:'./assets/characters/Superhero_Female_FullBody.gltf'};
+const $=id=>document.getElementById(id);
+function mark(id,ok,label){const e=$(id);e.textContent=label|| (ok?'PASS':'FAIL');e.className=ok?'ok':'pending'}
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}
+new ResizeObserver(resize).observe(canvas);resize();
+async function loadCharacter(){
+ const gender=$('character').value;status.textContent='Loading '+gender+' character and external texture maps…';
+ if(current){scene.remove(current);current.traverse(o=>{if(o.geometry)o.geometry.dispose()});current=null}
+ if(helper){scene.remove(helper);helper=null}
+ try{
+  const gltf=await loader.loadAsync(urls[gender]);current=gltf.scene;scene.add(current);
+  current.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(current),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
+  current.position.x-=center.x;current.position.z-=center.z;current.position.y-=box.min.y;
+  const height=Math.max(size.y,.5);controls.target.set(0,height*.52,0);camera.position.set(0,height*.58,height*2.45);camera.near=.01;camera.far=100;camera.updateProjectionMatrix();controls.update();
+  const bones=[];let skinned=0,morphs=0;current.traverse(o=>{if(o.isSkinnedMesh){skinned++;if(o.skeleton)bones.push(...o.skeleton.bones)}if(o.morphTargetDictionary)morphs+=Object.keys(o.morphTargetDictionary).length});
+  const unique=[...new Set(bones)];const names=unique.map(b=>b.name.toLowerCase());
+  const fingerNames=names.filter(n=>/(thumb|index|middle|ring|pinky)/.test(n));
+  $('bones').textContent=unique.length;$('meshes').textContent=skinned;$('morphs').textContent=morphs;$('clips').textContent=gltf.animations.length;
+  mark('cLoad',true);mark('cSkin',skinned>0&&unique.length>0,skinned>0&&unique.length>0?'PASS':'MISSING');mark('cFingers',fingerNames.length>=20,fingerNames.length>=20?'PASS · '+fingerNames.length:'CHECK');mark('cFace',morphs>0,morphs>0?'PASS':'NOT INCLUDED');
+  baseRotations.clear();unique.forEach(b=>baseRotations.set(b,b.quaternion.clone()));
+  if($('skeleton').dataset.on==='true'){helper=new THREE.SkeletonHelper(current);helper.material.linewidth=2;helper.material.color.set('#69558f');scene.add(helper)}
+  mixer=gltf.animations.length?new THREE.AnimationMixer(current):null;
+  status.textContent='Loaded '+gender+' model · '+unique.length+' unique joints · '+skinned+' skinned meshes · '+fingerNames.length+' finger joints detected.';
+ }catch(e){console.error(e);status.textContent='Model load failed: '+e.message;mark('cLoad',false,'FAILED');}
+}
+$('load').onclick=loadCharacter;
+$('skeleton').onclick=()=>{const on=$('skeleton').dataset.on!=='true';$('skeleton').dataset.on=String(on);$('skeleton').textContent=on?'Hide skeleton':'Show skeleton';if(helper){scene.remove(helper);helper=null}if(on&&current){helper=new THREE.SkeletonHelper(current);helper.material.color.set('#69558f');scene.add(helper)}};
+$('rotate').onclick=()=>{autoRotate=!autoRotate;$('rotate').textContent='Auto rotate: '+(autoRotate?'on':'off');controls.autoRotate=autoRotate};
+function setBone(name,axis,angle){if(!current)return;const b=current.getObjectByName(name);if(!b)return;const base=baseRotations.get(b);if(!base)return;b.quaternion.copy(base).multiply(new THREE.Quaternion().setFromAxisAngle(axis,angle))}
+$('pose').onclick=()=>{if(!current)return;poseOn=!poseOn;const a=new THREE.Vector3(1,0,0);if(poseOn){setBone('Head',a,.16);setBone('upperarm_l',a,-.42);setBone('upperarm_r',a,-.42);setBone('lowerarm_l',a,-.25);setBone('lowerarm_r',a,-.25);for(const side of ['l','r'])for(const f of ['index','middle','ring','pinky','thumb'])for(let i=1;i<=3;i++)setBone(f+'_0'+i+'_'+side,a,.25)}else resetPose();status.textContent=poseOn?'Joint-motion sanity pose applied.':'Pose reset.'};
+function resetPose(){if(!current)return;baseRotations.forEach((q,b)=>b.quaternion.copy(q));poseOn=false}
+$('reset').onclick=resetPose;
+function frame(t){requestAnimationFrame(frame);if(mixer)mixer.update(.016);controls.update();renderer.render(scene,camera)}requestAnimationFrame(frame);
+loadCharacter();
+</script></body></html>
