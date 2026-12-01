@@ -8,6 +8,10 @@ An accessible, real-time webcam-to-3D motion capture and rig-driving system for 
 **Developer:** Gowtham A  
 **Studio:** Pixar Prince Animation Studio
 
+> [!IMPORTANT]
+> **🌐 Live Web Preview — [Try PIX 3D Tracking](https://pix-3d-tracking-web.vercel.app)**
+> This is an experimental browser preview for testing real-time face and hand landmark tracking. It is not the full Blender character-animation experience. For character animation, use the desktop tracker with a compatible rigged 3D character in Blender. Laptop/desktop recommended; mobile support is not yet validated.
+
 ---
 
 ## 🎯 Project Status
