@@ -17,7 +17,7 @@
     .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:16px}
     .panel{background:linear-gradient(160deg,#131e30,#0d1523);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-width:0}
     .stage{position:relative;min-height:470px;height:min(66vh,650px);background:radial-gradient(ellipse at 50% 40%,#1a2a43,#090e18 72%)}
-    #view{display:block;width:100%;height:100%}.stage-label{position:absolute;top:15px;left:16px;font-size:11px;letter-spacing:.12em;color:#a9bdd5;text-transform:uppercase}
+    #view{display:block;width:100%;height:100%}.stage-label{position:absolute;top:15px;left:16px;font-size:11px;letter-spacing:.12em;color:#a9bdd5;text-transform:uppercase}.avatar-tag{position:absolute;right:15px;top:13px;padding:6px 10px;border:1px solid #42617d;border-radius:99px;background:rgba(10,20,34,.78);color:#bcefff;font-size:11px;letter-spacing:.06em}
     .side{padding:20px;display:flex;flex-direction:column;gap:18px}.side h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
     .actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:linear-gradient(110deg,#67e8f9,#a5f3fc);color:#07121e}.btn.secondary{background:#1b2a40;color:#dcecff;border:1px solid #344761}.btn:disabled{opacity:.45;cursor:not-allowed}
     .status{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:#0b1422;border:1px solid var(--line);font-size:13px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#64748b}.dot.live{background:#4ade80;box-shadow:0 0 12px #4ade80}
@@ -49,13 +49,13 @@
       </div>
     </section>
     <section class="grid">
-      <div class="panel stage"><canvas id="view"></canvas><div class="stage-label">Live 3D tracking space</div><video id="camera" class="hidden-video" playsinline muted></video></div>
+      <div class="panel stage"><canvas id="view"></canvas><div class="stage-label">Live 3D avatar preview</div><div class="avatar-tag">PIX AVATAR · EXPERIMENTAL</div><video id="camera" class="hidden-video" playsinline muted></video></div>
       <aside class="panel side">
-        <div><h2>Try real-time tracking</h2><p class="muted">Allow camera access to see your face and hand landmarks drive a 3D scene.</p></div>
+        <div><h2>Try the animated avatar</h2><p class="muted">Your face position and head movement drive a stylised 3D avatar. Hand landmarks are shown alongside it.</p></div>
         <div class="actions"><button class="btn" id="start">Start camera</button><button class="btn secondary" id="stop" disabled>Stop</button></div>
         <div class="status"><span class="dot" id="dot"></span><span id="status">Camera is off</span></div>
         <div><h2>Tracking status</h2><div class="metric"><span>Face</span><strong id="faceState">Waiting</strong></div><div class="metric"><span>Hands</span><strong id="handState">0 detected</strong></div><div class="metric"><span>Frame rate</span><strong id="fps">—</strong></div></div>
-        <div class="note">Your camera stream is processed in this browser. This demo does not upload or store camera footage. First launch may take a little time while tracking models load.</div>
+        <div class="note">Experimental avatar preview: head position and approximate head turn follow face tracking. Full-body motion, detailed facial-expression retargeting and Blender rig integration are not included yet. Camera frames stay in your browser and are not uploaded by this demo.</div>
         <p class="muted">Best results: face the camera, keep your hands visible, and use a well-lit space. Camera access requires HTTPS or localhost.</p>
       </aside>
     </section>
@@ -70,7 +70,7 @@
     const statusEl=document.querySelector('#status'), dot=document.querySelector('#dot');
     const faceState=document.querySelector('#faceState'), handState=document.querySelector('#handState'), fpsEl=document.querySelector('#fps');
     const scene=new THREE.Scene(); scene.background=new THREE.Color(0x090e18);
-    const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(0,0,8);
+    const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(0,0,6.1);
     const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     scene.add(new THREE.AmbientLight(0x9ab8dc,1.5));
@@ -80,10 +80,37 @@
     const head=new THREE.Mesh(new THREE.SphereGeometry(1,40,32),new THREE.MeshStandardMaterial({color:0x365878,roughness:.38,metalness:.18,transparent:true,opacity:.38,wireframe:true}));
     head.scale.set(.82,1.08,.72); head.position.y=.2; scene.add(head);
     const faceGeometry=new THREE.BufferGeometry(); const facePositions=new Float32Array(478*3); faceGeometry.setAttribute('position',new THREE.BufferAttribute(facePositions,3));
-    const facePoints=new THREE.Points(faceGeometry,new THREE.PointsMaterial({color:0x67e8f9,size:.025,sizeAttenuation:true})); scene.add(facePoints);
+    const facePoints=new THREE.Points(faceGeometry,new THREE.PointsMaterial({color:0x67e8f9,size:.043,sizeAttenuation:true,transparent:true,opacity:.72})); scene.add(facePoints);
+
+    // A lightweight, original stylised avatar: face tracking drives its head placement and orientation.
+    const avatar=new THREE.Group(); scene.add(avatar);
+    const avatarHead=new THREE.Group(); avatar.add(avatarHead);
+    const skin=new THREE.MeshStandardMaterial({color:0xc98268,roughness:.72});
+    const hair=new THREE.MeshStandardMaterial({color:0x25213f,roughness:.48});
+    const dark=new THREE.MeshStandardMaterial({color:0x171b2c,roughness:.35});
+    const eyeMat=new THREE.MeshStandardMaterial({color:0xeffaff,emissive:0x18384a,emissiveIntensity:.35});
+    const irisMat=new THREE.MeshStandardMaterial({color:0x38d8ef,emissive:0x087b9b,emissiveIntensity:.8});
+    const jacket=new THREE.MeshStandardMaterial({color:0x354e91,metalness:.28,roughness:.42});
+    const trim=new THREE.MeshStandardMaterial({color:0x67e8f9,metalness:.55,roughness:.25,emissive:0x07566a,emissiveIntensity:.45});
+    const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.68,40,32),skin); headMesh.scale.set(.82,1.02,.78); avatarHead.add(headMesh);
+    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.69,40,24,0,Math.PI*2,0,Math.PI*.55),hair); hairCap.scale.set(.86,1.05,.84); hairCap.position.set(0,.12,-.015); avatarHead.add(hairCap);
+    const fringe=new THREE.Mesh(new THREE.SphereGeometry(.35,28,18),hair); fringe.scale.set(1.55,.48,.9); fringe.position.set(-.12,.48,.43); avatarHead.add(fringe);
+    for(const x of [-.29,.29]){
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),eyeMat); eye.scale.set(1,.78,.48); eye.position.set(x,.08,.515); avatarHead.add(eye);
+      const iris=new THREE.Mesh(new THREE.SphereGeometry(.052,16,12),irisMat); iris.position.set(x,.075,.568); avatarHead.add(iris);
+    }
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.095,18,14),skin); nose.scale.set(.7,1.15,.85); nose.position.set(0,-.09,.59); avatarHead.add(nose);
+    const mouth=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,24,Math.PI),dark); mouth.position.set(0,-.29,.53); mouth.rotation.z=Math.PI; avatarHead.add(mouth);
+    for(const x of [-.67,.67]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.16,18,14),skin);ear.scale.set(.55,1,.7);ear.position.set(x,-.02,0);avatarHead.add(ear);}
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.42,24),skin); neck.position.y=-.78; avatar.add(neck);
+    const torso=new THREE.Mesh(new THREE.SphereGeometry(.9,32,24),jacket); torso.scale.set(1.08,.72,.55); torso.position.y=-1.42; avatar.add(torso);
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.32,.045,10,32),trim); collar.position.set(0,-.98,.12); collar.rotation.x=Math.PI/2; avatar.add(collar);
+    const shoulderGeo=new THREE.SphereGeometry(.23,20,16);
+    for(const x of [-.87,.87]){const sh=new THREE.Mesh(shoulderGeo,jacket);sh.scale.set(1.25,1,.85);sh.position.set(x,-1.28,0);avatar.add(sh);}
+    avatar.visible=false;
     const handGroups=[];
     const handEdges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[17,0]];
-    function makeHand(color){const g=new THREE.Group();const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(21*3),3));const pts=new THREE.Points(geom,new THREE.PointsMaterial({color,size:.065}));g.add(pts);const lineGeom=new THREE.BufferGeometry();lineGeom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(handEdges.length*2*3),3));const lines=new THREE.LineSegments(lineGeom,new THREE.LineBasicMaterial({color,transparent:true,opacity:.9}));g.add(lines);scene.add(g);return {g,geom,lineGeom};}
+    function makeHand(color){const g=new THREE.Group();const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(21*3),3));const pts=new THREE.Points(geom,new THREE.PointsMaterial({color,size:.105,sizeAttenuation:true}));g.add(pts);const lineGeom=new THREE.BufferGeometry();lineGeom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(handEdges.length*2*3),3));const lines=new THREE.LineSegments(lineGeom,new THREE.LineBasicMaterial({color,transparent:true,opacity:.9}));g.add(lines);scene.add(g);return {g,geom,lineGeom};}
     for(let i=0;i<2;i++)handGroups.push(makeHand(i===0?0xa78bfa:0x67e8f9));
     function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
     new ResizeObserver(resize).observe(canvas);resize();
@@ -105,10 +132,20 @@
     function mapPoint(p){return [(p.x-.5)*4.8,(.5-p.y)*3.6,-(p.z||0)*2.4];}
     function updateFace(landmarks){
       const attr=faceGeometry.attributes.position;
-      if(!landmarks){facePoints.visible=false;head.visible=true;faceState.textContent='Not detected';return;}
-      facePoints.visible=true;head.visible=false;faceState.textContent='Tracking';
-      for(let i=0;i<478;i++){const p=landmarks[i]||landmarks[landmarks.length-1];const v=mapPoint(p);attr.setXYZ(i,...v);}
+      if(!landmarks){facePoints.visible=false;avatar.visible=false;head.visible=true;faceState.textContent='Not detected';return;}
+      facePoints.visible=true;avatar.visible=true;head.visible=false;faceState.textContent='Tracking';
+      for(let i=0;i<landmarks.length;i++){const v=mapPoint(landmarks[i]);attr.setXYZ(i,...v);}
       attr.needsUpdate=true;faceGeometry.setDrawRange(0,landmarks.length);
+      // Landmark 1 is near the nose tip; eye corners estimate face width and roll.
+      const nosePoint=mapPoint(landmarks[1]), eyeL=mapPoint(landmarks[33]), eyeR=mapPoint(landmarks[263]);
+      const eyeMidX=(eyeL[0]+eyeR[0])*.5, eyeMidY=(eyeL[1]+eyeR[1])*.5;
+      const faceWidth=Math.hypot(eyeR[0]-eyeL[0],eyeR[1]-eyeL[1]);
+      const scale=THREE.MathUtils.clamp(faceWidth/0.92,.62,1.65);
+      avatar.position.set(nosePoint[0],nosePoint[1]-.12,-.05);
+      avatar.scale.setScalar(scale);
+      avatarHead.rotation.z=-Math.atan2(eyeR[1]-eyeL[1],eyeR[0]-eyeL[0]);
+      avatarHead.rotation.y=THREE.MathUtils.clamp((nosePoint[0]-eyeMidX)*1.35,-.5,.5);
+      avatarHead.rotation.x=THREE.MathUtils.clamp((eyeMidY-nosePoint[1])*.7,-.28,.28);
     }
     function updateHands(hands){
       let count=0;
