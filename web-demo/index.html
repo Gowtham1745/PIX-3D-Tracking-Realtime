@@ -180,7 +180,19 @@
     function animate(){requestAnimationFrame(animate);if(running&&video.readyState>=2&&video.currentTime!==lastVideoTime){
       lastVideoTime=video.currentTime;const now=performance.now();
       try{const f=faceLandmarker.detectForVideo(video,now);const h=handLandmarker.detectForVideo(video,now);updateFace(f.faceLandmarks[0]||null,f.faceBlendshapes?.[0]?.categories||[]);updateHands(h.landmarks||[]);frames++;if(now-fpsStamp>=1000){fpsEl.textContent=Math.round(frames*1000/(now-fpsStamp))+' FPS';frames=0;fpsStamp=now;}}
-      catch(err){setStatus('Tracking error: '+err.message);stopCamera();}
+      catch(err){
+        // Preserve the real inference error. stopCamera() normally changes the
+        // status to "Camera is off", which used to hide the underlying failure.
+        running=false;
+        if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+        video.pause();video.srcObject=null;
+        startBtn.disabled=false;stopBtn.disabled=true;
+        fpsEl.textContent='—';
+        faceState.textContent='Waiting';handState.textContent='0 detected';
+        updateFace(null);updateHands([]);
+        setStatus('Tracking error: '+(err?.message||String(err))+' · Check browser console for details');
+        console.error('PIX tracking inference failed:',err);
+      }
     }renderer.render(scene,camera);}
     let starting=false;
     async function startCamera(){
