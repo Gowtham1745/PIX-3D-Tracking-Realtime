@@ -167,6 +167,7 @@ class RigMapper:
         self.right_prefix: str = "hand.R."
         self.face_mesh_name: str = ""
         self._bone_cache: Dict[str, Any] = {}
+        self._base_bone_rotations: Dict[str, Any] = {}
         self._shape_key_cache: Dict[str, Any] = {}
         self._last_armature_name: str = ""
         self._last_mesh_name: str = ""
@@ -177,6 +178,7 @@ class RigMapper:
         if bpy and obj and getattr(obj, 'type', None) == 'ARMATURE':
             self.armature_obj = obj
             self._bone_cache.clear()
+            self._base_bone_rotations.clear()
             self._last_armature_name = getattr(obj, 'name', '')
             return True
         return False
@@ -333,11 +335,17 @@ class RigMapper:
                         # Apply as X-axis rotation (flexion)
                         Quaternion = _get_quaternion()
                         rot_mode = getattr(bone, 'rotation_mode', 'QUATERNION')
+                        if bone_name not in self._base_bone_rotations:
+                            if rot_mode == 'QUATERNION':
+                                self._base_bone_rotations[bone_name] = bone.rotation_quaternion.copy()
+                            else:
+                                self._base_bone_rotations[bone_name] = bone.rotation_euler.copy()
+                        base_rotation = self._base_bone_rotations[bone_name]
                         if rot_mode == 'QUATERNION':
-                            q = Quaternion((math.cos(angle/2), math.sin(angle/2), 0, 0))
-                            bone.rotation_quaternion = q @ bone.rotation_quaternion
+                            q = Quaternion((math.cos(angle / 2), math.sin(angle / 2), 0, 0))
+                            bone.rotation_quaternion = q @ base_rotation
                         else:
-                            euler = bone.rotation_euler
+                            euler = base_rotation.copy()
                             euler.x += angle
                             bone.rotation_euler = euler
                             
