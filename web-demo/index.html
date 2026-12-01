@@ -82,7 +82,7 @@
       <div class="preview-icon">!</div>
       <div>
         <h2>Preview build · For testing purposes only</h2>
-        <p>This website is currently a <strong>real-time tracking preview</strong> to check face and hand landmark detection. It does not yet animate an imported 3D character. For the full character-animation test, use the tracking data with a rigged 3D human or animation character in <strong>Blender</strong> and test the retargeting there. This web preview is currently best tested on a laptop or desktop; mobile support is not yet validated.</p>
+        <p>This website is a <strong>real-time character-tracking preview</strong>. The supplied boy portrait is a 2D image, so the character in this viewer is rebuilt from 3D geometry inspired by its curly hair, large brown eyes, rounded face and light hoodie — it is not a direct image-to-3D mesh conversion. Face pose and expressions drive the head; detected wrists guide the character's sleeves while detailed hand landmarks remain visible. This browser prototype is best tested on a laptop or desktop; mobile support is not yet validated.</p>
       </div>
     </section>
     <section class="grid">
@@ -92,7 +92,7 @@
         <div class="actions"><button class="btn" id="start">▶ &nbsp; Start Camera</button><button class="btn secondary" id="stop" disabled>Stop</button></div>
         <div class="status"><span class="dot" id="dot"></span><span id="status">Camera is off</span></div>
         <div><h2>Live tracking status</h2><div class="metric"><span>Face</span><strong id="faceState">Waiting</strong></div><div class="metric"><span>Hands</span><strong id="handState">0 detected</strong></div><div class="metric"><span>Frame rate</span><strong id="fps">—</strong></div></div><div><h2>Hand skeleton inspector</h2><div class="hand-readout"><div class="hand-card"><b>LEFT HAND</b><span id="leftHandState">Not detected</span></div><div class="hand-card"><b>RIGHT HAND</b><span id="rightHandState">Not detected</span></div></div><div class="bone-key"><span>0 · Wrist</span><span>1–4 · Thumb</span><span>5–8 · Index</span><span>9–12 · Middle</span><span>13–16 · Ring</span><span>17–20 · Pinky</span></div></div>
-        <div class="note">Experimental avatar preview: head position and approximate head turn follow face tracking. Full-body motion, detailed facial-expression retargeting and Blender rig integration are not included yet. Camera frames stay in your browser and are not uploaded by this demo.</div>
+        <div class="note">Reference-inspired procedural 3D character: head position, approximate head rotation, blinking, smile and mouth opening respond to face tracking. Tracked wrists guide the hoodie sleeves; the numbered hand skeletons show the 21 hand landmarks. This is not a full-body motion-capture rig or Blender export yet. Camera frames stay in your browser and are not uploaded by this demo.</div>
         <p class="muted">Best results: face the camera, keep your hands visible, and use a well-lit space. Camera access requires HTTPS or localhost.</p>
       </aside>
     </section>
@@ -271,7 +271,7 @@
       }
       for(const side of ['Left','Right']){
         const group=handGroups[side==='Left'?0:1];group.g.visible=found[side];
-        const rig=arms[side];rig.visible=found[side];rig.upper.visible=rig.fore.visible=rig.elbow.visible=found[side];
+        const rig=arms[side];rig.visible=found[side]&&avatar.visible;rig.upper.visible=rig.fore.visible=rig.elbow.visible=found[side]&&avatar.visible;
         if(found[side]&&avatar.visible){
           const wristLandmarks=hands.find((lm,i)=>((handedness[i]?.[0]?.categoryName||'').toLowerCase().includes(side.toLowerCase())));
           if(wristLandmarks){
