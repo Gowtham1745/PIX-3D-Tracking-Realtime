@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <title>PIX 3D Tracking — Web Demo</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://storage.googleapis.com">
+  <style>
+    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2a;--line:#26344b;--muted:#9aabc4;--cyan:#67e8f9;--violet:#a78bfa}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3150 0,transparent 55%),var(--bg);color:#edf5ff;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:1180px;margin:auto;padding:28px 20px 42px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #42617d;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-weight:800;letter-spacing:-2px;background:#122238}
+    h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:0;letter-spacing:-.04em}.sub{color:var(--muted);margin:6px 0 0;font-size:13px}
+    .pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:16px}
+    .panel{background:linear-gradient(160deg,#131e30,#0d1523);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-width:0}
+    .stage{position:relative;min-height:470px;height:min(66vh,650px);background:radial-gradient(ellipse at 50% 40%,#1a2a43,#090e18 72%)}
+    #view{display:block;width:100%;height:100%}.stage-label{position:absolute;top:15px;left:16px;font-size:11px;letter-spacing:.12em;color:#a9bdd5;text-transform:uppercase}
+    .side{padding:20px;display:flex;flex-direction:column;gap:18px}.side h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:linear-gradient(110deg,#67e8f9,#a5f3fc);color:#07121e}.btn.secondary{background:#1b2a40;color:#dcecff;border:1px solid #344761}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .status{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:#0b1422;border:1px solid var(--line);font-size:13px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#64748b}.dot.live{background:#4ade80;box-shadow:0 0 12px #4ade80}
+    .metric{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #202d40;font-size:13px}.metric:last-child{border:0}.metric strong{font-variant-numeric:tabular-nums;color:#e9f6ff}
+    .note{padding:12px;border:1px solid #31445e;background:#101d2e;border-radius:12px;color:#a9bdd5;font-size:12px}
+    .foot{margin-top:16px;color:#8192aa;font-size:12px;text-align:center}.hidden-video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    @media(max-width:780px){.grid{grid-template-columns:1fr}.stage{height:56vh;min-height:360px}.top{align-items:flex-start;flex-direction:column}.side{padding:17px}}
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="mark">PIX</div><div><h1>PIX 3D Tracking</h1><p class="sub">Move Naturally. Animate Digitally. · Browser preview</p></div></div>
+      <div class="pill">WEB DEMO · EXPERIMENTAL</div>
+    </header>
+    <section class="grid">
+      <div class="panel stage"><canvas id="view"></canvas><div class="stage-label">Live 3D tracking space</div><video id="camera" class="hidden-video" playsinline muted></video></div>
+      <aside class="panel side">
+        <div><h2>Try real-time tracking</h2><p class="muted">Allow camera access to see your face and hand landmarks drive a 3D scene.</p></div>
+        <div class="actions"><button class="btn" id="start">Start camera</button><button class="btn secondary" id="stop" disabled>Stop</button></div>
+        <div class="status"><span class="dot" id="dot"></span><span id="status">Camera is off</span></div>
+        <div><h2>Tracking status</h2><div class="metric"><span>Face</span><strong id="faceState">Waiting</strong></div><div class="metric"><span>Hands</span><strong id="handState">0 detected</strong></div><div class="metric"><span>Frame rate</span><strong id="fps">—</strong></div></div>
+        <div class="note">Your camera stream is processed in this browser. This demo does not upload or store camera footage. First launch may take a little time while tracking models load.</div>
+        <p class="muted">Best results: face the camera, keep your hands visible, and use a well-lit space. Camera access requires HTTPS or localhost.</p>
+      </aside>
+    </section>
+    <p class="foot">PIX 3D Tracking Realtime · Web prototype · MediaPipe Tasks Vision + Three.js</p>
+  </main>
+  <script type="module">
+    import * as THREE from 'three';
+    import { FilesetResolver, FaceLandmarker, HandLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
+
+    const canvas=document.querySelector('#view'), video=document.querySelector('#camera');
+    const startBtn=document.querySelector('#start'), stopBtn=document.querySelector('#stop');
+    const statusEl=document.querySelector('#status'), dot=document.querySelector('#dot');
+    const faceState=document.querySelector('#faceState'), handState=document.querySelector('#handState'), fpsEl=document.querySelector('#fps');
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0x090e18);
+    const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(0,0,8);
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    scene.add(new THREE.AmbientLight(0x9ab8dc,1.5));
+    const key=new THREE.PointLight(0x67e8f9,28,20); key.position.set(-3,3,5); scene.add(key);
+    const fill=new THREE.PointLight(0xa78bfa,18,20); fill.position.set(3,-2,3); scene.add(fill);
+    const grid=new THREE.GridHelper(12,24,0x29445f,0x17283c); grid.position.y=-2.25; scene.add(grid);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(1,40,32),new THREE.MeshStandardMaterial({color:0x365878,roughness:.38,metalness:.18,transparent:true,opacity:.38,wireframe:true}));
+    head.scale.set(.82,1.08,.72); head.position.y=.2; scene.add(head);
+    const faceGeometry=new THREE.BufferGeometry(); const facePositions=new Float32Array(478*3); faceGeometry.setAttribute('position',new THREE.BufferAttribute(facePositions,3));
+    const facePoints=new THREE.Points(faceGeometry,new THREE.PointsMaterial({color:0x67e8f9,size:.025,sizeAttenuation:true})); scene.add(facePoints);
+    const handGroups=[];
+    const handEdges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[17,0]];
+    function makeHand(color){const g=new THREE.Group();const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(21*3),3));const pts=new THREE.Points(geom,new THREE.PointsMaterial({color,size:.065}));g.add(pts);const lineGeom=new THREE.BufferGeometry();lineGeom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(handEdges.length*2*3),3));const lines=new THREE.LineSegments(lineGeom,new THREE.LineBasicMaterial({color,transparent:true,opacity:.9}));g.add(lines);scene.add(g);return {g,geom,lineGeom};}
+    for(let i=0;i<2;i++)handGroups.push(makeHand(i===0?0xa78bfa:0x67e8f9));
+    function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+    new ResizeObserver(resize).observe(canvas);resize();
+    let faceLandmarker=null,handLandmarker=null,stream=null,running=false,lastVideoTime=-1,lastFrame=0,frames=0,fpsStamp=performance.now();
+    function setStatus(message,live=false){statusEl.textContent=message;dot.classList.toggle('live',live);}
+    async function loadModels(){
+      setStatus('Loading tracking models…');
+      const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      const delegate='GPU';
+      try{
+        faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+        handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2});
+      }catch(gpuError){
+        faceLandmarker?.close();handLandmarker?.close();faceLandmarker=handLandmarker=null;
+        faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+        handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:2});
+      }
+    }
+    function mapPoint(p){return [(p.x-.5)*4.8,(.5-p.y)*3.6,-(p.z||0)*2.4];}
+    function updateFace(landmarks){
+      const attr=faceGeometry.attributes.position;
+      if(!landmarks){facePoints.visible=false;head.visible=true;faceState.textContent='Not detected';return;}
+      facePoints.visible=true;head.visible=false;faceState.textContent='Tracking';
+      for(let i=0;i<478;i++){const p=landmarks[i]||landmarks[landmarks.length-1];const v=mapPoint(p);attr.setXYZ(i,...v);}
+      attr.needsUpdate=true;faceGeometry.setDrawRange(0,landmarks.length);
+    }
+    function updateHands(hands){
+      let count=0;
+      for(let h=0;h<2;h++){
+        const group=handGroups[h],landmarks=hands[h];group.g.visible=!!landmarks;
+        if(!landmarks)continue;count++;
+        const pa=group.geom.attributes.position,la=group.lineGeom.attributes.position;
+        for(let i=0;i<21;i++)pa.setXYZ(i,...mapPoint(landmarks[i]));
+        handEdges.forEach(([a,b],i)=>{la.setXYZ(i*2,...mapPoint(landmarks[a]));la.setXYZ(i*2+1,...mapPoint(landmarks[b]));});
+        pa.needsUpdate=true;la.needsUpdate=true;
+      }
+      handState.textContent=count+' detected';
+    }
+    function animate(){requestAnimationFrame(animate);if(running&&video.readyState>=2&&video.currentTime!==lastVideoTime){
+      lastVideoTime=video.currentTime;const now=performance.now();
+      try{const f=faceLandmarker.detectForVideo(video,now);const h=handLandmarker.detectForVideo(video,now);updateFace(f.faceLandmarks[0]||null);updateHands(h.landmarks||[]);frames++;if(now-fpsStamp>=1000){fpsEl.textContent=Math.round(frames*1000/(now-fpsStamp))+' FPS';frames=0;fpsStamp=now;}}
+      catch(err){setStatus('Tracking error: '+err.message);stopCamera();}
+    }renderer.render(scene,camera);}
+    async function startCamera(){startBtn.disabled=true;try{
+      if(!navigator.mediaDevices?.getUserMedia)throw new Error('Camera access requires HTTPS or localhost.');
+      if(!faceLandmarker||!handLandmarker)await loadModels();
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}},audio:false});
+      video.srcObject=stream;await video.play();running=true;startBtn.disabled=true;stopBtn.disabled=false;setStatus('Camera active · tracking live',true);
+    }catch(err){setStatus(err.name==='NotAllowedError'?'Camera permission denied':err.message);startBtn.disabled=false;}}
+    function stopCamera(){running=false;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}video.srcObject=null;startBtn.disabled=false;stopBtn.disabled=true;setStatus('Camera is off');fpsEl.textContent='—';faceState.textContent='Waiting';handState.textContent='0 detected';updateFace(null);updateHands([]);}
+    startBtn.addEventListener('click',startCamera);stopBtn.addEventListener('click',stopCamera);
+    window.addEventListener('beforeunload',stopCamera);animate();
+  </script>
+</body>
+</html>
