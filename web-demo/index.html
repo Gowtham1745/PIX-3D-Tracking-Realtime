@@ -147,12 +147,23 @@
       const nosePoint=mapPoint(landmarks[1]), eyeL=mapPoint(landmarks[33]), eyeR=mapPoint(landmarks[263]);
       const eyeMidX=(eyeL[0]+eyeR[0])*.5, eyeMidY=(eyeL[1]+eyeR[1])*.5;
       const faceWidth=Math.hypot(eyeR[0]-eyeL[0],eyeR[1]-eyeL[1]);
-      const scale=THREE.MathUtils.clamp(faceWidth/0.92,.62,1.65);
-      avatar.position.set(nosePoint[0],nosePoint[1]-.12,-.05);
-      avatar.scale.setScalar(scale);
-      avatarHead.rotation.z=-Math.atan2(eyeR[1]-eyeL[1],eyeR[0]-eyeL[0]);
-      avatarHead.rotation.y=THREE.MathUtils.clamp((nosePoint[0]-eyeMidX)*1.35,-.5,.5);
-      avatarHead.rotation.x=THREE.MathUtils.clamp((eyeMidY-nosePoint[1])*.7,-.28,.28);
+      const scale=THREE.MathUtils.clamp(faceWidth/0.72,.78,1.85);
+      const targetPos=new THREE.Vector3(nosePoint[0],nosePoint[1]+.08*scale,-.05);
+      avatar.position.lerp(targetPos,.28);
+      avatar.scale.lerp(new THREE.Vector3(scale,scale,scale),.22);
+      const roll=-Math.atan2(eyeR[1]-eyeL[1],eyeR[0]-eyeL[0]);
+      const yaw=THREE.MathUtils.clamp(((nosePoint[0]-eyeMidX)/Math.max(faceWidth,.001))*2.1,-.72,.72);
+      const pitch=THREE.MathUtils.clamp(((nosePoint[1]-eyeMidY)/Math.max(faceWidth,.001)-.30)*1.1,-.38,.38);
+      avatarHead.rotation.z=THREE.MathUtils.lerp(avatarHead.rotation.z,roll,.24);
+      avatarHead.rotation.y=THREE.MathUtils.lerp(avatarHead.rotation.y,yaw,.22);
+      avatarHead.rotation.x=THREE.MathUtils.lerp(avatarHead.rotation.x,pitch,.22);
+      const blend={};for(const c of blendshapes)blend[c.categoryName]=c.score;
+      const jawOpen=THREE.MathUtils.clamp(blend.jawOpen||0,0,1);
+      mouthGroup.scale.y=1+jawOpen*2.2;
+      eyeMeshes[0].scale.y=.78*(1-THREE.MathUtils.clamp(blend.eyeBlinkLeft||0,0,.9));
+      eyeMeshes[1].scale.y=.78*(1-THREE.MathUtils.clamp(blend.eyeBlinkRight||0,0,.9));
+      const smile=((blend.mouthSmileLeft||0)+(blend.mouthSmileRight||0))*.5;
+      mouthGroup.scale.x=1+smile*.55;
     }
     function updateHands(hands){
       let count=0;
