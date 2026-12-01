@@ -122,37 +122,70 @@
     // A lightweight, original stylised avatar: face tracking drives its head placement and orientation.
     const avatar=new THREE.Group(); scene.add(avatar);
     const avatarHead=new THREE.Group(); avatar.add(avatarHead);
-    const skin=new THREE.MeshStandardMaterial({color:0xc98268,roughness:.72});
-    const hair=new THREE.MeshStandardMaterial({color:0x25213f,roughness:.48});
-    const dark=new THREE.MeshStandardMaterial({color:0x171b2c,roughness:.35});
-    const eyeMat=new THREE.MeshStandardMaterial({color:0xf5eee8,roughness:.28});
-    const irisMat=new THREE.MeshStandardMaterial({color:0x38d8ef,emissive:0x087b9b,emissiveIntensity:.8});
-    const jacket=new THREE.MeshStandardMaterial({color:0x354e91,metalness:.28,roughness:.42});
-    const trim=new THREE.MeshStandardMaterial({color:0x67e8f9,metalness:.55,roughness:.25,emissive:0x07566a,emissiveIntensity:.45});
-    const browMat=new THREE.MeshStandardMaterial({color:0x302238,roughness:.7});
-    const lipMat=new THREE.MeshStandardMaterial({color:0x8f4d4b,roughness:.62});
-    const eyeMeshes=[],browMeshes=[];
-    const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.68,48,40),skin); headMesh.scale.set(.82,1.02,.78); headMesh.position.y=.015; avatarHead.add(headMesh);
-    const jaw=new THREE.Mesh(new THREE.SphereGeometry(.48,36,28),skin);jaw.scale.set(.91,.68,.78);jaw.position.set(0,-.36,.12);avatarHead.add(jaw);
-    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.69,40,24,0,Math.PI*2,0,Math.PI*.55),hair); hairCap.scale.set(.86,1.05,.84); hairCap.position.set(0,.12,-.015); avatarHead.add(hairCap);
-    const fringe=new THREE.Mesh(new THREE.SphereGeometry(.35,28,18),hair); fringe.scale.set(1.55,.48,.9); fringe.position.set(-.12,.48,.43); avatarHead.add(fringe);
-    for(const x of [-.29,.29]){
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,24,18),eyeMat); eye.scale.set(1,.78,.48); eye.position.set(x,.08,.515); avatarHead.add(eye); eyeMeshes.push(eye);
-      const iris=new THREE.Mesh(new THREE.SphereGeometry(.052,20,16),irisMat); iris.position.set(x,.075,.568); avatarHead.add(iris);
-      const brow=new THREE.Mesh(new THREE.SphereGeometry(.17,24,16),dark); brow.scale.set(1.45,.24,.3); brow.position.set(x,.255,.49); avatarHead.add(brow); browMeshes.push(brow);
+    // Character is a procedural 3D interpretation of the supplied 2D reference:
+    // curly dark hair, large warm eyes, rounded cheeks and a light hoodie.
+    // The source image itself is not a rigged 3D asset, so this builds a native Three.js model.
+    const skin=new THREE.MeshStandardMaterial({color:0xe5aa91,roughness:.78});
+    const blush=new THREE.MeshStandardMaterial({color:0xe58c82,roughness:.82});
+    const hair=new THREE.MeshStandardMaterial({color:0x29272b,roughness:.88});
+    const hairLight=new THREE.MeshStandardMaterial({color:0x494348,roughness:.9});
+    const dark=new THREE.MeshStandardMaterial({color:0x30252a,roughness:.65});
+    const eyeWhite=new THREE.MeshStandardMaterial({color:0xfff9f2,roughness:.22});
+    const irisMat=new THREE.MeshStandardMaterial({color:0x754321,roughness:.22});
+    const pupilMat=new THREE.MeshStandardMaterial({color:0x171316,roughness:.16});
+    const glintMat=new THREE.MeshBasicMaterial({color:0xffffff});
+    const hoodie=new THREE.MeshStandardMaterial({color:0xe6e4df,roughness:.94});
+    const hoodieShade=new THREE.MeshStandardMaterial({color:0xb9c0c1,roughness:.9});
+    const hoodieTrim=new THREE.MeshStandardMaterial({color:0xc5a45c,roughness:.55,metalness:.15});
+    const lipMat=new THREE.MeshStandardMaterial({color:0xb96e69,roughness:.72});
+    const eyeMeshes=[],browMeshes=[],irisMeshes=[];
+    const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.68,56,48),skin);headMesh.scale.set(.84,1.02,.78);headMesh.position.y=.02;avatarHead.add(headMesh);
+    const cheekGeo=new THREE.SphereGeometry(.22,28,20);
+    for(const x of [-.43,.43]){const cheek=new THREE.Mesh(cheekGeo,blush);cheek.scale.set(1,.55,.24);cheek.position.set(x,-.25,.49);avatarHead.add(cheek);}
+    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.73,48,32),hair);hairCap.scale.set(.94,1.03,.91);hairCap.position.set(0,.20,-.015);avatarHead.add(hairCap);
+    // Individually modelled curls create the soft, tousled silhouette from the reference.
+    for(let i=0;i<34;i++){
+      const a=(i/34)*Math.PI*2, y=.22+Math.sin(i*2.37)*.43, radius=Math.sqrt(Math.max(.08,1-Math.pow((y-.12)/.88,2)));
+      const curl=new THREE.Mesh(new THREE.SphereGeometry(.135+(i%4)*.012,16,12),i%5===0?hairLight:hair);
+      curl.scale.set(1,.92,.88);curl.position.set(Math.cos(a)*.62*radius,y,Math.sin(a)*.52*radius-.01);avatarHead.add(curl);
     }
-    const noseBridge=new THREE.Mesh(new THREE.SphereGeometry(.09,24,20),skin); noseBridge.scale.set(.62,1.45,.72); noseBridge.position.set(0,-.015,.54); avatarHead.add(noseBridge);
-    const nose=new THREE.Mesh(new THREE.SphereGeometry(.105,24,18),skin); nose.scale.set(.86,.72,.9); nose.position.set(0,-.13,.605); avatarHead.add(nose);
-    const mouthGroup=new THREE.Group(); mouthGroup.position.set(0,-.31,.535); avatarHead.add(mouthGroup);
-    const mouth=new THREE.Mesh(new THREE.SphereGeometry(.13,28,18),lipMat); mouth.scale.set(1,.25,.22); mouthGroup.add(mouth);
-    const mouthLine=new THREE.Mesh(new THREE.BoxGeometry(.19,.012,.012),dark); mouthLine.position.z=.025; mouthGroup.add(mouthLine);
-    for(const x of [-.67,.67]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.16,18,14),skin);ear.scale.set(.55,1,.7);ear.position.set(x,-.02,0);avatarHead.add(ear);}
-    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.42,24),skin); neck.position.y=-.78; avatar.add(neck);
-    const torso=new THREE.Mesh(new THREE.SphereGeometry(.9,32,24),jacket); torso.scale.set(1.08,.72,.55); torso.position.y=-1.42; avatar.add(torso);
-    const collar=new THREE.Mesh(new THREE.TorusGeometry(.32,.045,10,32),trim); collar.position.set(0,-.98,.12); collar.rotation.x=Math.PI/2; avatar.add(collar);
-    const chestPanel=new THREE.Mesh(new THREE.BoxGeometry(.11,.5,.035),trim);chestPanel.position.set(0,-1.43,.51);avatar.add(chestPanel);
-    const shoulderGeo=new THREE.SphereGeometry(.23,20,16);
-    for(const x of [-.87,.87]){const sh=new THREE.Mesh(shoulderGeo,jacket);sh.scale.set(1.25,1,.85);sh.position.set(x,-1.28,0);avatar.add(sh);}
+    for(let i=0;i<9;i++){const curl=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),i%3===0?hairLight:hair);curl.position.set(-.48+i*.12,.57+Math.sin(i*1.8)*.09,.42);curl.scale.set(1,.8,.85);avatarHead.add(curl);}
+    for(const x of [-.30,.30]){
+      const eyeSocket=new THREE.Mesh(new THREE.SphereGeometry(.205,28,20),skin);eyeSocket.scale.set(1,.92,.34);eyeSocket.position.set(x,.075,.49);avatarHead.add(eyeSocket);
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.168,32,24),eyeWhite);eye.scale.set(1,1,.52);eye.position.set(x,.075,.545);avatarHead.add(eye);eyeMeshes.push(eye);
+      const iris=new THREE.Mesh(new THREE.SphereGeometry(.105,28,22),irisMat);iris.scale.set(1,1,.5);iris.position.set(x,.07,.626);avatarHead.add(iris);irisMeshes.push(iris);
+      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.058,24,18),pupilMat);pupil.scale.set(1,1,.5);pupil.position.set(x,.07,.666);avatarHead.add(pupil);
+      const glint=new THREE.Mesh(new THREE.SphereGeometry(.026,12,10),glintMat);glint.position.set(x-.027,.112,.681);avatarHead.add(glint);
+      const brow=new THREE.Mesh(new THREE.SphereGeometry(.17,24,16),dark);brow.scale.set(1.5,.25,.32);brow.position.set(x,.285,.50);avatarHead.add(brow);browMeshes.push(brow);
+    }
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.09,24,18),skin);nose.scale.set(.92,.72,.88);nose.position.set(0,-.115,.63);avatarHead.add(nose);
+    const mouthGroup=new THREE.Group();mouthGroup.position.set(0,-.32,.55);avatarHead.add(mouthGroup);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,8,28,Math.PI),lipMat);smile.rotation.z=Math.PI;mouthGroup.add(smile);
+    const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.075,18,12),lipMat);lowerLip.scale.set(1,.22,.22);lowerLip.position.y=-.045;mouthGroup.add(lowerLip);
+    for(const x of [-.70,.70]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.17,20,16),skin);ear.scale.set(.58,1,.68);ear.position.set(x,-.015,.015);avatarHead.add(ear);}
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.38,24),skin);neck.position.y=-.79;avatar.add(neck);
+    const hood=new THREE.Mesh(new THREE.SphereGeometry(.58,32,24),hoodieShade);hood.scale.set(1.05,1.05,.62);hood.position.set(0,-1.10,-.13);avatar.add(hood);
+    const torso=new THREE.Mesh(new THREE.SphereGeometry(.9,40,32),hoodie);torso.scale.set(1.08,.82,.62);torso.position.y=-1.48;avatar.add(torso);
+    const hoodFront=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,12,40),hoodie);hoodFront.position.set(0,-1.05,.25);hoodFront.rotation.x=Math.PI/2;avatar.add(hoodFront);
+    const zip=new THREE.Mesh(new THREE.BoxGeometry(.018,.58,.025),hoodieShade);zip.position.set(0,-1.48,.57);avatar.add(zip);
+    const cordMat=new THREE.MeshStandardMaterial({color:0xbda56d,roughness:.6});
+    for(const x of [-.17,.17]){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.34,8),cordMat);cord.position.set(x,-1.18,.43);cord.rotation.z=x*.35;avatar.add(cord);}
+    const pocket=new THREE.Mesh(new THREE.BoxGeometry(.68,.22,.035),hoodieShade);pocket.position.set(0,-1.72,.49);avatar.add(pocket);
+    const shoulderGeo=new THREE.SphereGeometry(.23,24,18);
+    const shoulders={};
+    for(const side of ['Left','Right']){
+      const x=side==='Left'?.82:-.82,sh=new THREE.Mesh(shoulderGeo,hoodie);sh.scale.set(1.2,1,.9);sh.position.set(x,-1.25,0);avatar.add(sh);shoulders[side]=sh;
+    }
+    // Dynamic sleeve segments are positioned between each shoulder and the tracked wrist.
+    const armMaterial=hoodie,armGeo=new THREE.CylinderGeometry(.135,.17,1,20);
+    const forearmGeo=new THREE.CylinderGeometry(.115,.145,1,20);
+    const arms={};
+    for(const side of ['Left','Right']){
+      const upper=new THREE.Mesh(armGeo,armMaterial),fore=new THREE.Mesh(forearmGeo,armMaterial);
+      const elbow=new THREE.Mesh(new THREE.SphereGeometry(.14,18,14),hoodie);
+      scene.add(upper,fore,elbow);arms[side]={upper,fore,elbow,visible:false};
+    }
+    function placeLimb(mesh,a,b){const delta=new THREE.Vector3().subVectors(b,a);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());mesh.scale.y=Math.max(.01,delta.length());}
     avatar.visible=false;
     const handGroups=[];
     const handEdges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[17,0]];
@@ -236,9 +269,21 @@
         handEdges.forEach(([a,b],i)=>{la.setXYZ(i*2,...mapPoint(landmarks[a]));la.setXYZ(i*2+1,...mapPoint(landmarks[b]));});
         pa.needsUpdate=true;la.needsUpdate=true;
       }
-      for(const side of ['Left','Right']){const group=handGroups[side==='Left'?0:1];group.g.visible=found[side];}
-      leftHandState.textContent=found.Left?'21 landmarks · 21 connections':'Not detected';
-      rightHandState.textContent=found.Right?'21 landmarks · 20 bones':'Not detected';
+      for(const side of ['Left','Right']){
+        const group=handGroups[side==='Left'?0:1];group.g.visible=found[side];
+        const rig=arms[side];rig.visible=found[side];rig.upper.visible=rig.fore.visible=rig.elbow.visible=found[side];
+        if(found[side]&&avatar.visible){
+          const wristLandmarks=hands.find((lm,i)=>((handedness[i]?.[0]?.categoryName||'').toLowerCase().includes(side.toLowerCase())));
+          if(wristLandmarks){
+            const wrist=new THREE.Vector3(...mapPoint(wristLandmarks[0]));
+            const shoulder=avatar.localToWorld(new THREE.Vector3(side==='Left'?.82:-.82,-1.28,.02));
+            const elbow=shoulder.clone().lerp(wrist,.53);elbow.x+=(side==='Left'?.10:-.10);elbow.z=.08;
+            placeLimb(rig.upper,shoulder,elbow);placeLimb(rig.fore,elbow,wrist);rig.elbow.position.copy(elbow);
+          }
+        }
+      }
+      leftHandState.textContent=found.Left?'21 landmarks · 21 points':'Not detected';
+      rightHandState.textContent=found.Right?'21 landmarks · 21 points':'Not detected';
       leftStage.textContent='LEFT HAND · '+(found.Left?'21 POINTS':'WAITING');
       rightStage.textContent='RIGHT HAND · '+(found.Right?'21 POINTS':'WAITING');
       handState.textContent=count+' detected';
@@ -309,7 +354,7 @@
       if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
       video.pause();video.srcObject=null;
       startBtn.disabled=false;stopBtn.disabled=true;
-      setStatus('Camera is off');fpsEl.textContent='—';
+      setStatus('Camera is off');fpsEl.textContent='—';for(const side of ['Left','Right']){arms[side].visible=false;arms[side].upper.visible=arms[side].fore.visible=arms[side].elbow.visible=false;}
       faceState.textContent='Waiting';handState.textContent='0 detected';
       updateFace(null);updateHands([]);
     }
