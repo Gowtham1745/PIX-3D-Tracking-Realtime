@@ -23,6 +23,11 @@
     .status{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:#0b1422;border:1px solid var(--line);font-size:13px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#64748b}.dot.live{background:#4ade80;box-shadow:0 0 12px #4ade80}
     .metric{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #202d40;font-size:13px}.metric:last-child{border:0}.metric strong{font-variant-numeric:tabular-nums;color:#e9f6ff}
     .note{padding:12px;border:1px solid #31445e;background:#101d2e;border-radius:12px;color:#a9bdd5;font-size:12px}
+    .preview-banner{display:flex;gap:13px;align-items:flex-start;margin:0 0 16px;padding:16px 18px;border:1px solid #8b6b2c;border-left:4px solid #fbbf24;border-radius:15px;background:linear-gradient(110deg,rgba(120,83,23,.28),rgba(33,31,27,.72));box-shadow:0 8px 28px rgba(0,0,0,.18)}
+    .preview-icon{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(251,191,36,.14);color:#fbbf24;font-size:18px;font-weight:800}
+    .preview-banner h2{margin:0 0 4px;color:#ffe3a0;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+    .preview-banner p{margin:0;color:#e4d6b8;font-size:13px;line-height:1.55}
+    .preview-banner strong{color:#fff0c7}
     .foot{margin-top:16px;color:#8192aa;font-size:12px;text-align:center}.hidden-video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
     @media(max-width:780px){.grid{grid-template-columns:1fr}.stage{height:56vh;min-height:360px}.top{align-items:flex-start;flex-direction:column}.side{padding:17px}}
   </style>
@@ -36,6 +41,13 @@
       <div class="brand"><div class="mark">PIX</div><div><h1>PIX 3D Tracking</h1><p class="sub">Move Naturally. Animate Digitally. · Browser preview</p></div></div>
       <div class="pill">WEB DEMO · EXPERIMENTAL</div>
     </header>
+    <section class="preview-banner" role="note" aria-label="Preview testing notice">
+      <div class="preview-icon">!</div>
+      <div>
+        <h2>Preview build · For testing purposes only</h2>
+        <p>This website is currently a <strong>real-time tracking preview</strong> to check face and hand landmark detection. It does not yet animate an imported 3D character. For the full character-animation test, use the tracking data with a rigged 3D human or animation character in <strong>Blender</strong> and test the retargeting there. This web preview is currently best tested on a laptop or desktop; mobile support is not yet validated.</p>
+      </div>
+    </section>
     <section class="grid">
       <div class="panel stage"><canvas id="view"></canvas><div class="stage-label">Live 3D tracking space</div><video id="camera" class="hidden-video" playsinline muted></video></div>
       <aside class="panel side">
