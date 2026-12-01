@@ -30,8 +30,8 @@
     .preview-banner h2{margin:0 0 4px;color:#ffe3a0;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
     .preview-banner p{margin:0;color:#e4d6b8;font-size:13px;line-height:1.55}
     .preview-banner strong{color:#fff0c7}
-    .foot{margin-top:16px;color:#8192aa;font-size:12px;text-align:center}.hidden-video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
-    @media(max-width:780px){.grid{grid-template-columns:1fr}.stage{height:56vh;min-height:360px}.top{align-items:flex-start;flex-direction:column}.side{padding:17px}}
+    .foot{margin-top:16px;color:#8192aa;font-size:12px;text-align:center}.hidden-video{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none;z-index:-1}
+    @media(max-width:780px){.wrap{padding:16px 12px 28px}.grid{grid-template-columns:1fr;gap:12px}.stage{height:52svh;min-height:300px;max-height:520px}.top{align-items:flex-start;flex-direction:column}.side{padding:17px}.actions{display:grid;grid-template-columns:1fr 1fr}.btn{min-height:48px}.stage-hands{font-size:9px;gap:5px}.stage-label{font-size:9px}}
 
     /* Studio refresh: calm pearl/graphite interface, with restrained lavender accents. */
     :root{color-scheme:light;--bg:#f2f1f7;--panel:#ffffff;--line:#e4e1ec;--muted:#777487;--cyan:#6d5aa8;--violet:#9b88c9}
@@ -108,7 +108,8 @@
     const faceState=document.querySelector('#faceState'), handState=document.querySelector('#handState'), fpsEl=document.querySelector('#fps');
     const scene=new THREE.Scene(); scene.background=new THREE.Color(0xd9d4e7);
     const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(0,0,6.1);
-    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||matchMedia('(max-width: 780px)').matches;
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:!isMobile,alpha:false,powerPreference:'low-power'}); renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:2));
     renderer.outputColorSpace=THREE.SRGBColorSpace;
     scene.add(new THREE.AmbientLight(0x9ab8dc,1.5));
     const key=new THREE.PointLight(0xb7a6dd,24,20); key.position.set(-3,3,5); scene.add(key);
@@ -208,8 +209,9 @@
     }
     for(let i=0;i<2;i++)handGroups.push(makeHand(i===0?0xa78bfa:0x67e8f9));
     function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
-    new ResizeObserver(resize).observe(canvas);resize();
-    let faceLandmarker=null,handLandmarker=null,stream=null,running=false,lastVideoTime=-1,lastFrame=0,frames=0,fpsStamp=performance.now();
+    if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize,{passive:true});resize();
+    let faceLandmarker=null,handLandmarker=null,stream=null,running=false,lastVideoTime=-1,lastFrame=0,frames=0,fpsStamp=performance.now(),lastInferenceAt=0;
+    const inferenceInterval=isMobile?75:0;
     function setStatus(message,live=false){statusEl.textContent=message;dot.classList.toggle('live',live);}
     async function loadModels(){
       setStatus('Loading tracking models…');
@@ -289,7 +291,7 @@
       handState.textContent=count+' detected';
     }
     function animate(){requestAnimationFrame(animate);if(running&&video.readyState>=2&&video.currentTime!==lastVideoTime){
-      lastVideoTime=video.currentTime;const now=performance.now();
+      const now=performance.now();if(inferenceInterval&&now-lastInferenceAt<inferenceInterval){renderer.render(scene,camera);return;}lastInferenceAt=now;lastVideoTime=video.currentTime;
       try{const f=faceLandmarker.detectForVideo(video,now);const h=handLandmarker.detectForVideo(video,now);updateFace(f.faceLandmarks[0]||null,f.faceBlendshapes?.[0]?.categories||[]);updateHands(h.landmarks||[],h.handedness||[]);frames++;if(now-fpsStamp>=1000){fpsEl.textContent=Math.round(frames*1000/(now-fpsStamp))+' FPS';frames=0;fpsStamp=now;}}
       catch(err){
         // Preserve the real inference error. stopCamera() normally changes the
@@ -313,25 +315,26 @@
         if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
           throw new Error('Camera access is unavailable here. Open this site using its HTTPS link in a supported browser, not an embedded preview.');
         }
-        setStatus('Requesting camera permission…');
+        setStatus(isMobile?'Requesting phone camera permission…':'Requesting camera permission…');
         // Ask for the camera immediately from the button click, before downloading AI models.
         // This makes the browser permission prompt appear promptly and avoids a long silent wait.
         try{
-          stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}});
+          const videoConstraints=isMobile?{facingMode:{ideal:'user'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:20,max:24}}:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}};
+          stream=await navigator.mediaDevices.getUserMedia({audio:false,video:videoConstraints});
         }catch(cameraError){
           if(cameraError.name==='OverconstrainedError'||cameraError.name==='NotFoundError'){
             stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
           }else{throw cameraError;}
         }
         video.srcObject=stream;
-        video.muted=true;video.playsInline=true;
+        video.muted=true;video.playsInline=true;video.setAttribute('playsinline','');video.setAttribute('webkit-playsinline','');video.autoplay=true;
         await video.play();
         if(!faceLandmarker||!handLandmarker){
-          setStatus('Camera connected · loading tracking models…',true);
+          setStatus(isMobile?'Camera connected · loading mobile-optimised tracking models…':'Camera connected · loading tracking models…',true);
           await loadModels();
         }
         running=true;stopBtn.disabled=false;
-        setStatus('Camera active · tracking live',true);
+        setStatus(isMobile?'Phone camera active · mobile tracking live':'Camera active · tracking live',true);
       }catch(err){
         if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
         video.srcObject=null;
