@@ -102,11 +102,15 @@
     const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.69,40,24,0,Math.PI*2,0,Math.PI*.55),hair); hairCap.scale.set(.86,1.05,.84); hairCap.position.set(0,.12,-.015); avatarHead.add(hairCap);
     const fringe=new THREE.Mesh(new THREE.SphereGeometry(.35,28,18),hair); fringe.scale.set(1.55,.48,.9); fringe.position.set(-.12,.48,.43); avatarHead.add(fringe);
     for(const x of [-.29,.29]){
-      const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,20,16),eyeMat); eye.scale.set(1,.78,.48); eye.position.set(x,.08,.515); avatarHead.add(eye);
-      const iris=new THREE.Mesh(new THREE.SphereGeometry(.052,16,12),irisMat); iris.position.set(x,.075,.568); avatarHead.add(iris);
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.105,24,18),eyeMat); eye.scale.set(1,.78,.48); eye.position.set(x,.08,.515); avatarHead.add(eye); eyeMeshes.push(eye);
+      const iris=new THREE.Mesh(new THREE.SphereGeometry(.052,20,16),irisMat); iris.position.set(x,.075,.568); avatarHead.add(iris);
+      const brow=new THREE.Mesh(new THREE.SphereGeometry(.17,24,16),dark); brow.scale.set(1.45,.24,.3); brow.position.set(x,.255,.49); avatarHead.add(brow); browMeshes.push(brow);
     }
-    const nose=new THREE.Mesh(new THREE.SphereGeometry(.095,18,14),skin); nose.scale.set(.7,1.15,.85); nose.position.set(0,-.09,.59); avatarHead.add(nose);
-    const mouth=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,8,24,Math.PI),dark); mouth.position.set(0,-.29,.53); mouth.rotation.z=Math.PI; avatarHead.add(mouth);
+    const noseBridge=new THREE.Mesh(new THREE.SphereGeometry(.09,24,20),skin); noseBridge.scale.set(.62,1.45,.72); noseBridge.position.set(0,-.015,.54); avatarHead.add(noseBridge);
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.105,24,18),skin); nose.scale.set(.86,.72,.9); nose.position.set(0,-.13,.605); avatarHead.add(nose);
+    const mouthGroup=new THREE.Group(); mouthGroup.position.set(0,-.31,.535); avatarHead.add(mouthGroup);
+    const mouth=new THREE.Mesh(new THREE.SphereGeometry(.13,28,18),lipMat); mouth.scale.set(1,.25,.22); mouthGroup.add(mouth);
+    const mouthLine=new THREE.Mesh(new THREE.BoxGeometry(.19,.012,.012),dark); mouthLine.position.z=.025; mouthGroup.add(mouthLine);
     for(const x of [-.67,.67]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.16,18,14),skin);ear.scale.set(.55,1,.7);ear.position.set(x,-.02,0);avatarHead.add(ear);}
     const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.42,24),skin); neck.position.y=-.78; avatar.add(neck);
     const torso=new THREE.Mesh(new THREE.SphereGeometry(.9,32,24),jacket); torso.scale.set(1.08,.72,.55); torso.position.y=-1.42; avatar.add(torso);
