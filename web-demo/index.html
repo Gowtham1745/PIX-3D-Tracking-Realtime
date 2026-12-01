@@ -293,7 +293,7 @@
       const targetPos=new THREE.Vector3(nosePoint[0],nosePoint[1]+.08*scale,-.05);
       avatar.position.lerp(targetPos,.28);
       avatar.scale.lerp(new THREE.Vector3(scale,scale,scale),.22);
-      const roll=-Math.atan2(eyeR[1]-eyeL[1],eyeR[0]-eyeL[0]);
+      const roll=-Math.atan2(eyeR[1]-eyeL[1],(isMobile?-1:1)*(eyeR[0]-eyeL[0]));
       const yaw=THREE.MathUtils.clamp(((nosePoint[0]-eyeMidX)/Math.max(faceWidth,.001))*2.1,-.72,.72);
       const pitch=THREE.MathUtils.clamp(((nosePoint[1]-eyeMidY)/Math.max(faceWidth,.001)-.30)*1.1,-.38,.38);
       avatarHead.rotation.z=THREE.MathUtils.lerp(avatarHead.rotation.z,roll,.24);
