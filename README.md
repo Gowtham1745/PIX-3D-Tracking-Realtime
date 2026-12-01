@@ -62,7 +62,7 @@ An accessible, real-time webcam-to-3D motion capture and rig-driving system for 
 
 ### 1. Clone & Setup
 ```bash
-git clone https://github.com/yourusername/PIX-3D-Tracking-Realtime.git
+git clone https://github.com/Gowtham1745/PIX-3D-Tracking-Realtime.git
 cd PIX-3D-Tracking-Realtime
 
 # Create virtual environment
@@ -271,7 +271,7 @@ UDP_PORT=5005
 > 
 > • 21 hand landmarks per hand → finger curl + wrist drive
 > • 52 facial blendshapes → shape key animation
-> • Sub-30ms latency over localhost UDP
+> • Low-latency localhost UDP streaming
 > • Runs in Blender 4.2 LTS with zero UI freeze
 > 
 > Developed by Gowtham A @ Pixar Prince Animation Studio 💙
@@ -284,7 +284,7 @@ UDP_PORT=5005
 
 - [ ] `git init && git add . && git commit -m "Initial commit: PIX 3D Tracking Realtime v0.1"`
 - [ ] Create GitHub repo (public, MIT license) named **PIX-3D-Tracking-Realtime**
-- [ ] `git remote add origin https://github.com/yourusername/PIX-3D-Tracking-Realtime.git`
+- [ ] `git remote add origin https://github.com/Gowtham1745/PIX-3D-Tracking-Realtime.git`
 - [ ] `git push -u origin main`
 - [ ] Enable **GitHub Pages** for docs (optional)
 - [ ] Add **topics**: `motion-capture`, `blender`, `mediapipe`, `computer-vision`, `real-time`, `animation`, `open-source`, `python`, `pixar-prince-animation-studio`
