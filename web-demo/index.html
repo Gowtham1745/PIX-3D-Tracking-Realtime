@@ -237,7 +237,7 @@
         pa.needsUpdate=true;la.needsUpdate=true;
       }
       for(const side of ['Left','Right']){const group=handGroups[side==='Left'?0:1];group.g.visible=found[side];}
-      leftHandState.textContent=found.Left?'21 landmarks · 20 bones':'Not detected';
+      leftHandState.textContent=found.Left?'21 landmarks · 21 connections':'Not detected';
       rightHandState.textContent=found.Right?'21 landmarks · 20 bones':'Not detected';
       leftStage.textContent='LEFT HAND · '+(found.Left?'21 POINTS':'WAITING');
       rightStage.textContent='RIGHT HAND · '+(found.Right?'21 POINTS':'WAITING');
