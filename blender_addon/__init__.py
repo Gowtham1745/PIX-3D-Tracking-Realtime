@@ -13,7 +13,7 @@ bl_info = {
     "location": "View3D > N-Panel > PIX 3D Tracking",
     "description": "Real-time webcam motion capture receiver for Blender - PIX 3D Tracking Realtime",
     "warning": "Requires PIX 3D Tracking Realtime tracker running (Python + MediaPipe)",
-    "doc_url": "https://github.com/yourusername/PIX-3D-Tracking-Realtime",
+    "doc_url": "https://github.com/Gowtham1745/PIX-3D-Tracking-Realtime",
     "category": "Animation",
 }
 
@@ -138,6 +138,9 @@ class UDPReceiver:
             self.socket.setblocking(False)
         except Exception as e:
             print(f"[MotionBridge] Failed to bind UDP socket: {e}")
+            if self.socket:
+                self.socket.close()
+                self.socket = None
             return False
         
         self.running = True
@@ -181,7 +184,11 @@ class UDPReceiver:
         """Get and remove latest packet from buffer."""
         with self._buffer_lock:
             if self._buffer:
-                return self._buffer.pop()
+                # Motion capture is real-time: discard stale packets and apply
+                # only the newest frame to avoid building animation latency.
+                latest = self._buffer[-1]
+                self._buffer.clear()
+                return latest
         return None
 
 
