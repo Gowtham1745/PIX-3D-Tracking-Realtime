@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#090d18">
+  <link rel="icon" type="image/svg+xml" href="./pix-logo.svg">
+  <link rel="apple-touch-icon" href="./pix-logo.svg">
   <title>PIX 3D Tracking — Web Demo</title>
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
   <link rel="preconnect" href="https://storage.googleapis.com">
@@ -11,7 +13,7 @@
     :root{color-scheme:dark;--bg:#090d18;--panel:#111a2a;--line:#26344b;--muted:#9aabc4;--cyan:#67e8f9;--violet:#a78bfa}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3150 0,transparent 55%),var(--bg);color:#edf5ff;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
     .wrap{max-width:1180px;margin:auto;padding:28px 20px 42px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
-    .brand{display:flex;align-items:center;gap:12px}.mark{width:42px;height:42px;border:1px solid #42617d;border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-weight:800;letter-spacing:-2px;background:#122238}
+    .brand{display:flex;align-items:center;gap:12px}.brand-logo{width:52px;height:52px;flex:0 0 52px;border:1px solid #8064b7;border-radius:16px;object-fit:cover;box-shadow:0 0 24px rgba(167,139,250,.22)}.foot-brand{width:26px;height:26px;vertical-align:middle;border-radius:8px;border:1px solid #8064b7;margin-right:7px}
     h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:0;letter-spacing:-.04em}.sub{color:var(--muted);margin:6px 0 0;font-size:13px}
     .pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px;white-space:nowrap}
     .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:16px}
@@ -38,7 +40,7 @@
 <body>
   <main class="wrap">
     <header class="top">
-      <div class="brand"><div class="mark">PIX</div><div><h1>PIX 3D Tracking</h1><p class="sub">Move Naturally. Animate Digitally. · Browser preview</p></div></div>
+      <div class="brand"><img class="brand-logo" src="./pix-logo.svg" alt="PIX logo"><div><h1>PIX 3D Tracking</h1><p class="sub">Move Naturally. Animate Digitally. · Browser preview</p></div></div>
       <div class="pill">WEB DEMO · EXPERIMENTAL</div>
     </header>
     <section class="preview-banner" role="note" aria-label="Preview testing notice">
@@ -59,7 +61,7 @@
         <p class="muted">Best results: face the camera, keep your hands visible, and use a well-lit space. Camera access requires HTTPS or localhost.</p>
       </aside>
     </section>
-    <p class="foot">PIX 3D Tracking Realtime · Web prototype · MediaPipe Tasks Vision + Three.js</p>
+    <p class="foot"><img class="foot-brand" src="./pix-logo.svg" alt=""> PIX 3D Tracking Realtime · Web prototype · MediaPipe Tasks Vision + Three.js</p>
   </main>
   <script type="module">
     import * as THREE from 'three';
@@ -80,7 +82,7 @@
     const head=new THREE.Mesh(new THREE.SphereGeometry(1,40,32),new THREE.MeshStandardMaterial({color:0x365878,roughness:.38,metalness:.18,transparent:true,opacity:.38,wireframe:true}));
     head.scale.set(.82,1.08,.72); head.position.y=.2; scene.add(head);
     const faceGeometry=new THREE.BufferGeometry(); const facePositions=new Float32Array(478*3); faceGeometry.setAttribute('position',new THREE.BufferAttribute(facePositions,3));
-    const facePoints=new THREE.Points(faceGeometry,new THREE.PointsMaterial({color:0x67e8f9,size:.043,sizeAttenuation:true,transparent:true,opacity:.72})); scene.add(facePoints);
+    const facePoints=new THREE.Points(faceGeometry,new THREE.PointsMaterial({color:0x67e8f9,size:.068,sizeAttenuation:true,transparent:true,opacity:.86})); scene.add(facePoints);
 
     // A lightweight, original stylised avatar: face tracking drives its head placement and orientation.
     const avatar=new THREE.Group(); scene.add(avatar);
@@ -88,11 +90,15 @@
     const skin=new THREE.MeshStandardMaterial({color:0xc98268,roughness:.72});
     const hair=new THREE.MeshStandardMaterial({color:0x25213f,roughness:.48});
     const dark=new THREE.MeshStandardMaterial({color:0x171b2c,roughness:.35});
-    const eyeMat=new THREE.MeshStandardMaterial({color:0xeffaff,emissive:0x18384a,emissiveIntensity:.35});
+    const eyeMat=new THREE.MeshStandardMaterial({color:0xf5eee8,roughness:.28});
     const irisMat=new THREE.MeshStandardMaterial({color:0x38d8ef,emissive:0x087b9b,emissiveIntensity:.8});
     const jacket=new THREE.MeshStandardMaterial({color:0x354e91,metalness:.28,roughness:.42});
     const trim=new THREE.MeshStandardMaterial({color:0x67e8f9,metalness:.55,roughness:.25,emissive:0x07566a,emissiveIntensity:.45});
-    const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.68,40,32),skin); headMesh.scale.set(.82,1.02,.78); avatarHead.add(headMesh);
+    const browMat=new THREE.MeshStandardMaterial({color:0x302238,roughness:.7});
+    const lipMat=new THREE.MeshStandardMaterial({color:0x8f4d4b,roughness:.62});
+    const eyeMeshes=[],browMeshes=[];
+    const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.68,48,40),skin); headMesh.scale.set(.82,1.02,.78); headMesh.position.y=.015; avatarHead.add(headMesh);
+    const jaw=new THREE.Mesh(new THREE.SphereGeometry(.48,36,28),skin);jaw.scale.set(.91,.68,.78);jaw.position.set(0,-.36,.12);avatarHead.add(jaw);
     const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.69,40,24,0,Math.PI*2,0,Math.PI*.55),hair); hairCap.scale.set(.86,1.05,.84); hairCap.position.set(0,.12,-.015); avatarHead.add(hairCap);
     const fringe=new THREE.Mesh(new THREE.SphereGeometry(.35,28,18),hair); fringe.scale.set(1.55,.48,.9); fringe.position.set(-.12,.48,.43); avatarHead.add(fringe);
     for(const x of [-.29,.29]){
@@ -105,12 +111,13 @@
     const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.42,24),skin); neck.position.y=-.78; avatar.add(neck);
     const torso=new THREE.Mesh(new THREE.SphereGeometry(.9,32,24),jacket); torso.scale.set(1.08,.72,.55); torso.position.y=-1.42; avatar.add(torso);
     const collar=new THREE.Mesh(new THREE.TorusGeometry(.32,.045,10,32),trim); collar.position.set(0,-.98,.12); collar.rotation.x=Math.PI/2; avatar.add(collar);
+    const chestPanel=new THREE.Mesh(new THREE.BoxGeometry(.11,.5,.035),trim);chestPanel.position.set(0,-1.43,.51);avatar.add(chestPanel);
     const shoulderGeo=new THREE.SphereGeometry(.23,20,16);
     for(const x of [-.87,.87]){const sh=new THREE.Mesh(shoulderGeo,jacket);sh.scale.set(1.25,1,.85);sh.position.set(x,-1.28,0);avatar.add(sh);}
     avatar.visible=false;
     const handGroups=[];
     const handEdges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[17,0]];
-    function makeHand(color){const g=new THREE.Group();const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(21*3),3));const pts=new THREE.Points(geom,new THREE.PointsMaterial({color,size:.105,sizeAttenuation:true}));g.add(pts);const lineGeom=new THREE.BufferGeometry();lineGeom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(handEdges.length*2*3),3));const lines=new THREE.LineSegments(lineGeom,new THREE.LineBasicMaterial({color,transparent:true,opacity:.9}));g.add(lines);scene.add(g);return {g,geom,lineGeom};}
+    function makeHand(color){const g=new THREE.Group();const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(21*3),3));const pts=new THREE.Points(geom,new THREE.PointsMaterial({color,size:.14,sizeAttenuation:true}));g.add(pts);const lineGeom=new THREE.BufferGeometry();lineGeom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(handEdges.length*2*3),3));const lines=new THREE.LineSegments(lineGeom,new THREE.LineBasicMaterial({color,transparent:true,opacity:.9}));g.add(lines);scene.add(g);return {g,geom,lineGeom};}
     for(let i=0;i<2;i++)handGroups.push(makeHand(i===0?0xa78bfa:0x67e8f9));
     function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
     new ResizeObserver(resize).observe(canvas);resize();
@@ -130,7 +137,7 @@
       }
     }
     function mapPoint(p){return [(p.x-.5)*4.8,(.5-p.y)*3.6,-(p.z||0)*2.4];}
-    function updateFace(landmarks){
+    function updateFace(landmarks, blendshapes=[]){
       const attr=faceGeometry.attributes.position;
       if(!landmarks){facePoints.visible=false;avatar.visible=false;head.visible=true;faceState.textContent='Not detected';return;}
       facePoints.visible=true;avatar.visible=true;head.visible=false;faceState.textContent='Tracking';
@@ -161,7 +168,7 @@
     }
     function animate(){requestAnimationFrame(animate);if(running&&video.readyState>=2&&video.currentTime!==lastVideoTime){
       lastVideoTime=video.currentTime;const now=performance.now();
-      try{const f=faceLandmarker.detectForVideo(video,now);const h=handLandmarker.detectForVideo(video,now);updateFace(f.faceLandmarks[0]||null);updateHands(h.landmarks||[]);frames++;if(now-fpsStamp>=1000){fpsEl.textContent=Math.round(frames*1000/(now-fpsStamp))+' FPS';frames=0;fpsStamp=now;}}
+      try{const f=faceLandmarker.detectForVideo(video,now);const h=handLandmarker.detectForVideo(video,now);updateFace(f.faceLandmarks[0]||null,f.faceBlendshapes?.[0]?.categories||[]);updateHands(h.landmarks||[]);frames++;if(now-fpsStamp>=1000){fpsEl.textContent=Math.round(frames*1000/(now-fpsStamp))+' FPS';frames=0;fpsStamp=now;}}
       catch(err){setStatus('Tracking error: '+err.message);stopCamera();}
     }renderer.render(scene,camera);}
     async function startCamera(){startBtn.disabled=true;try{
