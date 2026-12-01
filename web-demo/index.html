@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090d18">
+  <link rel="icon" type="image/svg+xml" href="./pix-logo.svg">
+  <link rel="apple-touch-icon" href="./pix-logo.svg">
+  <title>PIX 3D Tracking — Web Demo</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="preconnect" href="https://storage.googleapis.com">
+  <style>
+    :root{color-scheme:dark;--bg:#090d18;--panel:#111a2a;--line:#26344b;--muted:#9aabc4;--cyan:#67e8f9;--violet:#a78bfa}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3150 0,transparent 55%),var(--bg);color:#edf5ff;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+    .wrap{max-width:1180px;margin:auto;padding:28px 20px 42px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}
+    .brand{display:flex;align-items:center;gap:12px}.brand-logo{width:52px;height:52px;flex:0 0 52px;border:1px solid #8064b7;border-radius:16px;object-fit:cover;box-shadow:0 0 24px rgba(167,139,250,.22)}.foot-brand{width:26px;height:26px;vertical-align:middle;border-radius:8px;border:1px solid #8064b7;margin-right:7px}
+    h1{font-size:clamp(22px,4vw,32px);line-height:1.1;margin:0;letter-spacing:-.04em}.sub{color:var(--muted);margin:6px 0 0;font-size:13px}
+    .pill{border:1px solid var(--line);border-radius:99px;padding:7px 11px;color:var(--muted);font-size:12px;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr);gap:16px}
+    .panel{background:linear-gradient(160deg,#131e30,#0d1523);border:1px solid var(--line);border-radius:20px;overflow:hidden;min-width:0}
+    .stage{position:relative;min-height:470px;height:min(66vh,650px);background:radial-gradient(ellipse at 50% 40%,#1a2a43,#090e18 72%)}
+    #view{display:block;width:100%;height:100%}.stage-label{position:absolute;top:15px;left:16px;font-size:11px;letter-spacing:.12em;color:#a9bdd5;text-transform:uppercase}.avatar-tag{position:absolute;right:15px;top:13px;padding:6px 10px;border:1px solid #42617d;border-radius:99px;background:rgba(10,20,34,.78);color:#bcefff;font-size:11px;letter-spacing:.06em}
+    .side{padding:20px;display:flex;flex-direction:column;gap:18px}.side h2{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:9px;flex-wrap:wrap}.btn{border:0;border-radius:12px;padding:11px 16px;font-weight:700;cursor:pointer;background:linear-gradient(110deg,#67e8f9,#a5f3fc);color:#07121e}.btn.secondary{background:#1b2a40;color:#dcecff;border:1px solid #344761}.btn:disabled{opacity:.45;cursor:not-allowed}
+    .status{display:flex;align-items:center;gap:9px;padding:11px 12px;border-radius:12px;background:#0b1422;border:1px solid var(--line);font-size:13px;color:var(--muted)}.dot{width:8px;height:8px;border-radius:50%;background:#64748b}.dot.live{background:#4ade80;box-shadow:0 0 12px #4ade80}
+    .metric{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #202d40;font-size:13px}.metric:last-child{border:0}.metric strong{font-variant-numeric:tabular-nums;color:#e9f6ff}
+    .note{padding:12px;border:1px solid #31445e;background:#101d2e;border-radius:12px;color:#a9bdd5;font-size:12px}
+    .preview-banner{display:flex;gap:13px;align-items:flex-start;margin:0 0 16px;padding:16px 18px;border:1px solid #8b6b2c;border-left:4px solid #fbbf24;border-radius:15px;background:linear-gradient(110deg,rgba(120,83,23,.28),rgba(33,31,27,.72));box-shadow:0 8px 28px rgba(0,0,0,.18)}
+    .preview-icon{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(251,191,36,.14);color:#fbbf24;font-size:18px;font-weight:800}
+    .preview-banner h2{margin:0 0 4px;color:#ffe3a0;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+    .preview-banner p{margin:0;color:#e4d6b8;font-size:13px;line-height:1.55}
+    .preview-banner strong{color:#fff0c7}
+    .foot{margin-top:16px;color:#8192aa;font-size:12px;text-align:center}.hidden-video{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+    @media(max-width:780px){.grid{grid-template-columns:1fr}.stage{height:56vh;min-height:360px}.top{align-items:flex-start;flex-direction:column}.side{padding:17px}}
+
+    /* Studio refresh: calm pearl/graphite interface, with restrained lavender accents. */
+    :root{color-scheme:light;--bg:#f2f1f7;--panel:#ffffff;--line:#e4e1ec;--muted:#777487;--cyan:#6d5aa8;--violet:#9b88c9}
+    body{background:linear-gradient(135deg,#f7f6fb 0%,#eceaf3 52%,#f8f7fb 100%);color:#252333}
+    .wrap{max-width:1360px;padding:30px 24px 44px}
+    .top{margin-bottom:24px}
+    .brand-logo{border-color:#d9d0ed;box-shadow:0 8px 24px rgba(82,66,125,.12)}
+    .sub,.muted{color:#777487}
+    .pill{background:#fff;border-color:#e5e1ed;color:#716c80}
+    .panel{background:#fff;border:1px solid #e5e1ed;border-radius:22px;box-shadow:0 12px 36px rgba(45,38,68,.07)}
+    .stage{min-height:540px;height:min(72vh,760px);background:radial-gradient(ellipse at 50% 42%,#e7e2f1 0%,#d9d4e7 40%,#c9c3dc 100%)}
+    .stage-label{color:#554d69;font-weight:750;letter-spacing:.14em}
+    .avatar-tag{background:rgba(255,255,255,.84);border-color:#d7cfe8;color:#5b4c80}
+    .side{padding:25px;gap:19px}
+    .side h2{color:#282536;font-size:17px}
+    .btn{background:#62518f;color:#fff;box-shadow:0 7px 18px rgba(98,81,143,.2);padding:13px 19px}
+    .btn:hover{background:#51417d;transform:translateY(-1px)}
+    .btn.secondary{background:#f5f3f9;color:#514b62;border:1px solid #e4e0ed;box-shadow:none}
+    .status{background:#f8f7fb;border-color:#e7e3ef;color:#625d70}
+    .metric{border-color:#efedf3;color:#666174}
+    .metric strong{color:#292638}
+    .note{background:#f7f5fb;border-color:#e6e0f0;color:#686176}
+    .preview-banner{background:#fffaf0;border-color:#ead7a8;border-left-color:#c99a3e;box-shadow:0 8px 24px rgba(60,45,20,.05)}
+    .preview-icon{background:#f7edda;color:#9a6e20}
+    .preview-banner h2{color:#77551c}.preview-banner p{color:#6f6047}.preview-banner strong{color:#493712}
+    .foot{color:#898496}
+    .hand-readout{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .hand-card{border:1px solid #e7e3ef;background:#faf9fc;border-radius:14px;padding:12px}
+    .hand-card b{display:block;font-size:11px;letter-spacing:.09em;color:#6b5b92;margin-bottom:5px}
+    .hand-card span{font-size:13px;color:#777487}
+    .bone-key{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+    .bone-key span{font-size:11px;border:1px solid #e7e3ef;background:#faf9fc;color:#625d70;border-radius:99px;padding:4px 8px}
+    .stage-hands{position:absolute;left:16px;right:16px;bottom:15px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
+    .stage-hand{padding:8px 11px;border-radius:11px;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.9);color:#554d69;font-size:11px;font-weight:800;letter-spacing:.08em;backdrop-filter:blur(8px)}
+    @media(max-width:780px){.wrap{padding:18px 12px 30px}.stage{height:54vh;min-height:340px}.side{padding:18px}}
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><img class="brand-logo" src="./pix-logo.svg" alt="PIX logo"><div><h1>PIX 3D Tracking</h1><p class="sub">Move Naturally. Animate Digitally. · Browser preview</p></div></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><a class="pill" href="./character-lab.html" style="text-decoration:none;color:inherit">CHARACTER LAB ↗</a><div class="pill">WEB DEMO · EXPERIMENTAL</div></div>
+    </header>
+    <section class="preview-banner" role="note" aria-label="Preview testing notice">
+      <div class="preview-icon">!</div>
+      <div>
+        <h2>Preview build · For testing purposes only</h2>
+        <p>This website is a <strong>real-time character-tracking preview</strong>. The supplied boy portrait is a 2D image, so the character in this viewer is rebuilt from 3D geometry inspired by its curly hair, large brown eyes, rounded face and light hoodie — it is not a direct image-to-3D mesh conversion. Face pose and expressions drive the head; detected wrists guide the character's sleeves while detailed hand landmarks remain visible. This browser prototype is best tested on a laptop or desktop; mobile support is not yet validated.</p>
+      </div>
+    </section>
+    <section class="grid">
+      <div class="panel stage"><canvas id="view"></canvas><div class="stage-label">Live motion capture · 3D space</div><div class="avatar-tag">REAL-TIME TRACKING VIEW</div><div class="stage-hands"><span class="stage-hand" id="leftStage">LEFT HAND · WAITING</span><span class="stage-hand" id="rightStage">RIGHT HAND · WAITING</span></div><video id="camera" class="hidden-video" playsinline muted></video></div>
+      <aside class="panel side">
+        <div><h2>Start your motion capture</h2><p class="muted">Allow camera access to see your face and both hands tracked live in the 3D viewer.</p></div>
+        <div class="actions"><button class="btn" id="start">▶ &nbsp; Start Camera</button><button class="btn secondary" id="stop" disabled>Stop</button></div>
+        <div class="status"><span class="dot" id="dot"></span><span id="status">Camera is off</span></div>
+        <div><h2>Live tracking status</h2><div class="metric"><span>Face</span><strong id="faceState">Waiting</strong></div><div class="metric"><span>Hands</span><strong id="handState">0 detected</strong></div><div class="metric"><span>Frame rate</span><strong id="fps">—</strong></div></div><div><h2>Hand skeleton inspector</h2><div class="hand-readout"><div class="hand-card"><b>LEFT HAND</b><span id="leftHandState">Not detected</span></div><div class="hand-card"><b>RIGHT HAND</b><span id="rightHandState">Not detected</span></div></div><div class="bone-key"><span>0 · Wrist</span><span>1–4 · Thumb</span><span>5–8 · Index</span><span>9–12 · Middle</span><span>13–16 · Ring</span><span>17–20 · Pinky</span></div></div>
+        <div class="note">Reference-inspired procedural 3D character: head position, approximate head rotation, blinking, smile and mouth opening respond to face tracking. Tracked wrists guide the hoodie sleeves; the numbered hand skeletons show the 21 hand landmarks. This is not a full-body motion-capture rig or Blender export yet. Camera frames stay in your browser and are not uploaded by this demo.</div>
+        <p class="muted">Best results: face the camera, keep your hands visible, and use a well-lit space. Camera access requires HTTPS or localhost.</p>
+      </aside>
+    </section>
+    <p class="foot"><img class="foot-brand" src="./pix-logo.svg" alt=""> PIX 3D Tracking Realtime · Web prototype · MediaPipe Tasks Vision + Three.js</p>
+  </main>
+  <script type="module">
+    import * as THREE from 'three';
+    import { FilesetResolver, FaceLandmarker, HandLandmarker } from 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm';
+
+    const canvas=document.querySelector('#view'), video=document.querySelector('#camera');
+    const startBtn=document.querySelector('#start'), stopBtn=document.querySelector('#stop');
+    const statusEl=document.querySelector('#status'), dot=document.querySelector('#dot');
+    const faceState=document.querySelector('#faceState'), handState=document.querySelector('#handState'), fpsEl=document.querySelector('#fps');
+    const scene=new THREE.Scene(); scene.background=new THREE.Color(0xd9d4e7);
+    const camera=new THREE.PerspectiveCamera(42,1,.1,100); camera.position.set(0,0,6.1);
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false}); renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    scene.add(new THREE.AmbientLight(0x9ab8dc,1.5));
+    const key=new THREE.PointLight(0xb7a6dd,24,20); key.position.set(-3,3,5); scene.add(key);
+    const fill=new THREE.PointLight(0xffffff,18,20); fill.position.set(3,-2,3); scene.add(fill);
+    const grid=new THREE.GridHelper(12,24,0xb5accb,0xc9c3d8); grid.position.y=-2.25; scene.add(grid);
+    const head=new THREE.Mesh(new THREE.SphereGeometry(1,40,32),new THREE.MeshStandardMaterial({color:0x365878,roughness:.38,metalness:.18,transparent:true,opacity:.38,wireframe:true}));
+    head.scale.set(.82,1.08,.72); head.position.y=.2; scene.add(head);
+    const faceGeometry=new THREE.BufferGeometry(); const facePositions=new Float32Array(478*3); faceGeometry.setAttribute('position',new THREE.BufferAttribute(facePositions,3));
+    const facePoints=new THREE.Points(faceGeometry,new THREE.PointsMaterial({color:0x67e8f9,size:.068,sizeAttenuation:true,transparent:true,opacity:.86})); scene.add(facePoints);
+
+    // A lightweight, original stylised avatar: face tracking drives its head placement and orientation.
+    const avatar=new THREE.Group(); scene.add(avatar);
+    const avatarHead=new THREE.Group(); avatar.add(avatarHead);
+    // Character is a procedural 3D interpretation of the supplied 2D reference:
+    // curly dark hair, large warm eyes, rounded cheeks and a light hoodie.
+    // The source image itself is not a rigged 3D asset, so this builds a native Three.js model.
+    const skin=new THREE.MeshStandardMaterial({color:0xe5aa91,roughness:.78});
+    const blush=new THREE.MeshStandardMaterial({color:0xe58c82,roughness:.82});
+    const hair=new THREE.MeshStandardMaterial({color:0x29272b,roughness:.88});
+    const hairLight=new THREE.MeshStandardMaterial({color:0x494348,roughness:.9});
+    const dark=new THREE.MeshStandardMaterial({color:0x30252a,roughness:.65});
+    const eyeWhite=new THREE.MeshStandardMaterial({color:0xfff9f2,roughness:.22});
+    const irisMat=new THREE.MeshStandardMaterial({color:0x754321,roughness:.22});
+    const pupilMat=new THREE.MeshStandardMaterial({color:0x171316,roughness:.16});
+    const glintMat=new THREE.MeshBasicMaterial({color:0xffffff});
+    const hoodie=new THREE.MeshStandardMaterial({color:0xe6e4df,roughness:.94});
+    const hoodieShade=new THREE.MeshStandardMaterial({color:0xb9c0c1,roughness:.9});
+    const hoodieTrim=new THREE.MeshStandardMaterial({color:0xc5a45c,roughness:.55,metalness:.15});
+    const lipMat=new THREE.MeshStandardMaterial({color:0xb96e69,roughness:.72});
+    const eyeMeshes=[],browMeshes=[],irisMeshes=[];
+    const headMesh=new THREE.Mesh(new THREE.SphereGeometry(.68,56,48),skin);headMesh.scale.set(.84,1.02,.78);headMesh.position.y=.02;avatarHead.add(headMesh);
+    const cheekGeo=new THREE.SphereGeometry(.22,28,20);
+    for(const x of [-.43,.43]){const cheek=new THREE.Mesh(cheekGeo,blush);cheek.scale.set(1,.55,.24);cheek.position.set(x,-.25,.49);avatarHead.add(cheek);}
+    const hairCap=new THREE.Mesh(new THREE.SphereGeometry(.73,48,32),hair);hairCap.scale.set(.94,1.03,.91);hairCap.position.set(0,.20,-.015);avatarHead.add(hairCap);
+    // Individually modelled curls create the soft, tousled silhouette from the reference.
+    for(let i=0;i<34;i++){
+      const a=(i/34)*Math.PI*2, y=.22+Math.sin(i*2.37)*.43, radius=Math.sqrt(Math.max(.08,1-Math.pow((y-.12)/.88,2)));
+      const curl=new THREE.Mesh(new THREE.SphereGeometry(.135+(i%4)*.012,16,12),i%5===0?hairLight:hair);
+      curl.scale.set(1,.92,.88);curl.position.set(Math.cos(a)*.62*radius,y,Math.sin(a)*.52*radius-.01);avatarHead.add(curl);
+    }
+    for(let i=0;i<9;i++){const curl=new THREE.Mesh(new THREE.SphereGeometry(.16,16,12),i%3===0?hairLight:hair);curl.position.set(-.48+i*.12,.57+Math.sin(i*1.8)*.09,.42);curl.scale.set(1,.8,.85);avatarHead.add(curl);}
+    for(const x of [-.30,.30]){
+      const eyeSocket=new THREE.Mesh(new THREE.SphereGeometry(.205,28,20),skin);eyeSocket.scale.set(1,.92,.34);eyeSocket.position.set(x,.075,.49);avatarHead.add(eyeSocket);
+      const eye=new THREE.Mesh(new THREE.SphereGeometry(.168,32,24),eyeWhite);eye.scale.set(1,1,.52);eye.position.set(x,.075,.545);avatarHead.add(eye);eyeMeshes.push(eye);
+      const iris=new THREE.Mesh(new THREE.SphereGeometry(.105,28,22),irisMat);iris.scale.set(1,1,.5);iris.position.set(x,.07,.626);avatarHead.add(iris);irisMeshes.push(iris);
+      const pupil=new THREE.Mesh(new THREE.SphereGeometry(.058,24,18),pupilMat);pupil.scale.set(1,1,.5);pupil.position.set(x,.07,.666);avatarHead.add(pupil);
+      const glint=new THREE.Mesh(new THREE.SphereGeometry(.026,12,10),glintMat);glint.position.set(x-.027,.112,.681);avatarHead.add(glint);
+      const brow=new THREE.Mesh(new THREE.SphereGeometry(.17,24,16),dark);brow.scale.set(1.5,.25,.32);brow.position.set(x,.285,.50);avatarHead.add(brow);browMeshes.push(brow);
+    }
+    const nose=new THREE.Mesh(new THREE.SphereGeometry(.09,24,18),skin);nose.scale.set(.92,.72,.88);nose.position.set(0,-.115,.63);avatarHead.add(nose);
+    const mouthGroup=new THREE.Group();mouthGroup.position.set(0,-.32,.55);avatarHead.add(mouthGroup);
+    const smile=new THREE.Mesh(new THREE.TorusGeometry(.105,.018,8,28,Math.PI),lipMat);smile.rotation.z=Math.PI;mouthGroup.add(smile);
+    const lowerLip=new THREE.Mesh(new THREE.SphereGeometry(.075,18,12),lipMat);lowerLip.scale.set(1,.22,.22);lowerLip.position.y=-.045;mouthGroup.add(lowerLip);
+    for(const x of [-.70,.70]){const ear=new THREE.Mesh(new THREE.SphereGeometry(.17,20,16),skin);ear.scale.set(.58,1,.68);ear.position.set(x,-.015,.015);avatarHead.add(ear);}
+    const neck=new THREE.Mesh(new THREE.CylinderGeometry(.22,.25,.38,24),skin);neck.position.y=-.79;avatar.add(neck);
+    const hood=new THREE.Mesh(new THREE.SphereGeometry(.58,32,24),hoodieShade);hood.scale.set(1.05,1.05,.62);hood.position.set(0,-1.10,-.13);avatar.add(hood);
+    const torso=new THREE.Mesh(new THREE.SphereGeometry(.9,40,32),hoodie);torso.scale.set(1.08,.82,.62);torso.position.y=-1.48;avatar.add(torso);
+    const hoodFront=new THREE.Mesh(new THREE.TorusGeometry(.34,.075,12,40),hoodie);hoodFront.position.set(0,-1.05,.25);hoodFront.rotation.x=Math.PI/2;avatar.add(hoodFront);
+    const zip=new THREE.Mesh(new THREE.BoxGeometry(.018,.58,.025),hoodieShade);zip.position.set(0,-1.48,.57);avatar.add(zip);
+    const cordMat=new THREE.MeshStandardMaterial({color:0xbda56d,roughness:.6});
+    for(const x of [-.17,.17]){const cord=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.34,8),cordMat);cord.position.set(x,-1.18,.43);cord.rotation.z=x*.35;avatar.add(cord);}
+    const pocket=new THREE.Mesh(new THREE.BoxGeometry(.68,.22,.035),hoodieShade);pocket.position.set(0,-1.72,.49);avatar.add(pocket);
+    const shoulderGeo=new THREE.SphereGeometry(.23,24,18);
+    const shoulders={};
+    for(const side of ['Left','Right']){
+      const x=side==='Left'?.82:-.82,sh=new THREE.Mesh(shoulderGeo,hoodie);sh.scale.set(1.2,1,.9);sh.position.set(x,-1.25,0);avatar.add(sh);shoulders[side]=sh;
+    }
+    // Dynamic sleeve segments are positioned between each shoulder and the tracked wrist.
+    const armMaterial=hoodie,armGeo=new THREE.CylinderGeometry(.135,.17,1,20);
+    const forearmGeo=new THREE.CylinderGeometry(.115,.145,1,20);
+    const arms={};
+    for(const side of ['Left','Right']){
+      const upper=new THREE.Mesh(armGeo,armMaterial),fore=new THREE.Mesh(forearmGeo,armMaterial);
+      const elbow=new THREE.Mesh(new THREE.SphereGeometry(.14,18,14),hoodie);
+      scene.add(upper,fore,elbow);arms[side]={upper,fore,elbow,visible:false};
+    }
+    function placeLimb(mesh,a,b){const delta=new THREE.Vector3().subVectors(b,a);mesh.position.copy(a).add(b).multiplyScalar(.5);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),delta.clone().normalize());mesh.scale.y=Math.max(.01,delta.length());}
+    avatar.visible=false;
+    const handGroups=[];
+    const handEdges=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[17,0]];
+    function makeHand(color){
+      const g=new THREE.Group(),geom=new THREE.BufferGeometry();
+      geom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(21*3),3));
+      const pts=new THREE.Points(geom,new THREE.PointsMaterial({color,size:.105,sizeAttenuation:true}));g.add(pts);
+      const lineGeom=new THREE.BufferGeometry();
+      lineGeom.setAttribute('position',new THREE.BufferAttribute(new Float32Array(handEdges.length*2*3),3));
+      const lines=new THREE.LineSegments(lineGeom,new THREE.LineBasicMaterial({color,transparent:true,opacity:.95}));g.add(lines);
+      const labels=[];
+      for(let i=0;i<21;i++){
+        const c=document.createElement('canvas');c.width=64;c.height=64;
+        const ctx=c.getContext('2d');ctx.beginPath();ctx.arc(32,32,25,0,Math.PI*2);ctx.fillStyle='#ffffff';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=color===0xa78bfa?'#8b72bd':'#4d8d9a';ctx.stroke();
+        ctx.fillStyle='#302b3d';ctx.font='bold 27px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i),32,33);
+        const tex=new THREE.CanvasTexture(c);const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));
+        sprite.scale.set(.15,.15,1);g.add(sprite);labels.push(sprite);
+      }
+      scene.add(g);return {g,geom,lineGeom,labels};
+    }
+    for(let i=0;i<2;i++)handGroups.push(makeHand(i===0?0xa78bfa:0x67e8f9));
+    function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+    new ResizeObserver(resize).observe(canvas);resize();
+    let faceLandmarker=null,handLandmarker=null,stream=null,running=false,lastVideoTime=-1,lastFrame=0,frames=0,fpsStamp=performance.now();
+    function setStatus(message,live=false){statusEl.textContent=message;dot.classList.toggle('live',live);}
+    async function loadModels(){
+      setStatus('Loading tracking models…');
+      const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      const delegate='GPU';
+      try{
+        faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+        handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2});
+      }catch(gpuError){
+        faceLandmarker?.close();handLandmarker?.close();faceLandmarker=handLandmarker=null;
+        faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task'},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
+        handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:2});
+      }
+    }
+    function mapPoint(p){return [(p.x-.5)*4.8,(.5-p.y)*3.6,-(p.z||0)*2.4];}
+    function updateFace(landmarks, blendshapes=[]){
+      const attr=faceGeometry.attributes.position;
+      if(!landmarks){facePoints.visible=false;avatar.visible=false;head.visible=true;faceState.textContent='Not detected';return;}
+      facePoints.visible=true;avatar.visible=true;head.visible=false;faceState.textContent='Tracking';
+      for(let i=0;i<landmarks.length;i++){const v=mapPoint(landmarks[i]);attr.setXYZ(i,...v);}
+      attr.needsUpdate=true;faceGeometry.setDrawRange(0,landmarks.length);
+      // Landmark 1 is near the nose tip; eye corners estimate face width and roll.
+      const nosePoint=mapPoint(landmarks[1]), eyeL=mapPoint(landmarks[33]), eyeR=mapPoint(landmarks[263]);
+      const eyeMidX=(eyeL[0]+eyeR[0])*.5, eyeMidY=(eyeL[1]+eyeR[1])*.5;
+      const faceWidth=Math.hypot(eyeR[0]-eyeL[0],eyeR[1]-eyeL[1]);
+      const scale=THREE.MathUtils.clamp(faceWidth/0.72,.78,1.85);
+      const targetPos=new THREE.Vector3(nosePoint[0],nosePoint[1]+.08*scale,-.05);
+      avatar.position.lerp(targetPos,.28);
+      avatar.scale.lerp(new THREE.Vector3(scale,scale,scale),.22);
+      const roll=-Math.atan2(eyeR[1]-eyeL[1],eyeR[0]-eyeL[0]);
+      const yaw=THREE.MathUtils.clamp(((nosePoint[0]-eyeMidX)/Math.max(faceWidth,.001))*2.1,-.72,.72);
+      const pitch=THREE.MathUtils.clamp(((nosePoint[1]-eyeMidY)/Math.max(faceWidth,.001)-.30)*1.1,-.38,.38);
+      avatarHead.rotation.z=THREE.MathUtils.lerp(avatarHead.rotation.z,roll,.24);
+      avatarHead.rotation.y=THREE.MathUtils.lerp(avatarHead.rotation.y,yaw,.22);
+      avatarHead.rotation.x=THREE.MathUtils.lerp(avatarHead.rotation.x,pitch,.22);
+      const blend={};for(const c of blendshapes)blend[c.categoryName]=c.score;
+      const jawOpen=THREE.MathUtils.clamp(blend.jawOpen||0,0,1);
+      mouthGroup.scale.y=1+jawOpen*2.2;
+      eyeMeshes[0].scale.y=.78*(1-THREE.MathUtils.clamp(blend.eyeBlinkLeft||0,0,.9));
+      eyeMeshes[1].scale.y=.78*(1-THREE.MathUtils.clamp(blend.eyeBlinkRight||0,0,.9));
+      const smile=((blend.mouthSmileLeft||0)+(blend.mouthSmileRight||0))*.5;
+      mouthGroup.scale.x=1+smile*.55;
+    }
+    const leftHandState=document.querySelector('#leftHandState'),rightHandState=document.querySelector('#rightHandState');
+    const leftStage=document.querySelector('#leftStage'),rightStage=document.querySelector('#rightStage');
+    function updateHands(hands,handedness=[]){
+      let count=0;const found={Left:false,Right:false};
+      for(let h=0;h<2;h++){
+        const landmarks=hands[h];if(!landmarks)continue;
+        const side=(handedness[h]?.[0]?.categoryName||handedness[h]?.[0]?.displayName||'').toLowerCase().includes('left')?'Left':'Right';
+        const group=handGroups[side==='Left'?0:1];group.g.visible=true;found[side]=true;count++;
+        const pa=group.geom.attributes.position,la=group.lineGeom.attributes.position;
+        for(let i=0;i<21;i++){
+          const p=mapPoint(landmarks[i]);pa.setXYZ(i,...p);
+          group.labels[i].position.set(p[0]+.055,p[1]+.065,p[2]+.025);
+        }
+        handEdges.forEach(([a,b],i)=>{la.setXYZ(i*2,...mapPoint(landmarks[a]));la.setXYZ(i*2+1,...mapPoint(landmarks[b]));});
+        pa.needsUpdate=true;la.needsUpdate=true;
+      }
+      for(const side of ['Left','Right']){
+        const group=handGroups[side==='Left'?0:1];group.g.visible=found[side];
+        const rig=arms[side];rig.visible=found[side]&&avatar.visible;rig.upper.visible=rig.fore.visible=rig.elbow.visible=found[side]&&avatar.visible;
+        if(found[side]&&avatar.visible){
+          const wristLandmarks=hands.find((lm,i)=>((handedness[i]?.[0]?.categoryName||'').toLowerCase().includes(side.toLowerCase())));
+          if(wristLandmarks){
+            const wrist=new THREE.Vector3(...mapPoint(wristLandmarks[0]));
+            const shoulder=avatar.localToWorld(new THREE.Vector3(side==='Left'?.82:-.82,-1.28,.02));
+            const elbow=shoulder.clone().lerp(wrist,.53);elbow.x+=(side==='Left'?.10:-.10);elbow.z=.08;
+            placeLimb(rig.upper,shoulder,elbow);placeLimb(rig.fore,elbow,wrist);rig.elbow.position.copy(elbow);
+          }
+        }
+      }
+      leftHandState.textContent=found.Left?'21 landmarks · 21 points':'Not detected';
+      rightHandState.textContent=found.Right?'21 landmarks · 21 points':'Not detected';
+      leftStage.textContent='LEFT HAND · '+(found.Left?'21 POINTS':'WAITING');
+      rightStage.textContent='RIGHT HAND · '+(found.Right?'21 POINTS':'WAITING');
+      handState.textContent=count+' detected';
+    }
+    function animate(){requestAnimationFrame(animate);if(running&&video.readyState>=2&&video.currentTime!==lastVideoTime){
+      lastVideoTime=video.currentTime;const now=performance.now();
+      try{const f=faceLandmarker.detectForVideo(video,now);const h=handLandmarker.detectForVideo(video,now);updateFace(f.faceLandmarks[0]||null,f.faceBlendshapes?.[0]?.categories||[]);updateHands(h.landmarks||[],h.handedness||[]);frames++;if(now-fpsStamp>=1000){fpsEl.textContent=Math.round(frames*1000/(now-fpsStamp))+' FPS';frames=0;fpsStamp=now;}}
+      catch(err){
+        // Preserve the real inference error. stopCamera() normally changes the
+        // status to "Camera is off", which used to hide the underlying failure.
+        running=false;
+        if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+        video.pause();video.srcObject=null;
+        startBtn.disabled=false;stopBtn.disabled=true;
+        fpsEl.textContent='—';
+        faceState.textContent='Waiting';handState.textContent='0 detected';
+        updateFace(null);updateHands([],[]);
+        setStatus('Tracking error: '+(err?.message||String(err))+' · Check browser console for details');
+        console.error('PIX tracking inference failed:',err);
+      }
+    }renderer.render(scene,camera);}
+    let starting=false;
+    async function startCamera(){
+      if(starting||running)return;
+      starting=true;startBtn.disabled=true;
+      try{
+        if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){
+          throw new Error('Camera access is unavailable here. Open this site using its HTTPS link in a supported browser, not an embedded preview.');
+        }
+        setStatus('Requesting camera permission…');
+        // Ask for the camera immediately from the button click, before downloading AI models.
+        // This makes the browser permission prompt appear promptly and avoids a long silent wait.
+        try{
+          stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'user'},width:{ideal:1280},height:{ideal:720}}});
+        }catch(cameraError){
+          if(cameraError.name==='OverconstrainedError'||cameraError.name==='NotFoundError'){
+            stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+          }else{throw cameraError;}
+        }
+        video.srcObject=stream;
+        video.muted=true;video.playsInline=true;
+        await video.play();
+        if(!faceLandmarker||!handLandmarker){
+          setStatus('Camera connected · loading tracking models…',true);
+          await loadModels();
+        }
+        running=true;stopBtn.disabled=false;
+        setStatus('Camera active · tracking live',true);
+      }catch(err){
+        if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}
+        video.srcObject=null;
+        const messages={
+          NotAllowedError:'Camera permission is blocked. Allow camera access for this site in your browser address-bar settings, then reload.',
+          NotFoundError:'No camera was found. Connect or enable a webcam and try again.',
+          NotReadableError:'The camera is busy or unavailable. Close other apps using it (Camera, Teams, Zoom) and retry.',
+          OverconstrainedError:'The camera cannot satisfy the requested video settings. Try another camera.',
+          SecurityError:'Camera access was blocked by browser security. Open the HTTPS website directly.',
+          AbortError:'Camera startup was interrupted. Please try again.'
+        };
+        setStatus(messages[err.name]||('Could not start camera: '+(err.message||err.name||'Unknown error')));
+        stopBtn.disabled=true;
+      }finally{
+        starting=false;startBtn.disabled=false;
+      }
+    }
+    function stopCamera(){
+      running=false;
+      if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+      video.pause();video.srcObject=null;
+      startBtn.disabled=false;stopBtn.disabled=true;
+      setStatus('Camera is off');fpsEl.textContent='—';for(const side of ['Left','Right']){arms[side].visible=false;arms[side].upper.visible=arms[side].fore.visible=arms[side].elbow.visible=false;}
+      faceState.textContent='Waiting';handState.textContent='0 detected';
+      updateFace(null);updateHands([]);
+    }
+    startBtn.addEventListener('click',startCamera);stopBtn.addEventListener('click',stopCamera);
+    window.addEventListener('beforeunload',stopCamera);animate();
+  </script>
+</body>
+</html>
