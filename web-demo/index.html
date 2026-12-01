@@ -67,6 +67,56 @@
     .stage-hands{position:absolute;left:16px;right:16px;bottom:15px;display:flex;justify-content:space-between;gap:10px;pointer-events:none}
     .stage-hand{padding:8px 11px;border-radius:11px;background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.9);color:#554d69;font-size:11px;font-weight:800;letter-spacing:.08em;backdrop-filter:blur(8px)}
     @media(max-width:780px){.wrap{padding:18px 12px 30px}.stage{height:54vh;min-height:340px}.side{padding:18px}}
+
+    /* Phone-only studio layout. Desktop styling above remains unchanged. */
+    @media (max-width: 780px) {
+      html, body { min-height:100%; overflow-x:hidden; }
+      body { -webkit-text-size-adjust:100%; }
+      .wrap { width:100%; max-width:none; padding:14px 12px calc(24px + env(safe-area-inset-bottom)); }
+      .top { width:100%; flex-direction:row; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+      .brand { min-width:0; gap:9px; }
+      .brand-logo { width:42px; height:42px; flex-basis:42px; border-radius:13px; }
+      h1 { font-size:20px; letter-spacing:-.035em; }
+      .sub { margin-top:3px; font-size:11px; line-height:1.3; }
+      .top > div:last-child { gap:6px !important; justify-content:flex-end; }
+      .pill { padding:6px 8px; font-size:9px; letter-spacing:.02em; }
+      .preview-banner { margin-bottom:12px; padding:10px 11px; gap:9px; border-radius:13px; }
+      .preview-icon { flex-basis:25px; width:25px; height:25px; font-size:13px; border-radius:8px; }
+      .preview-banner h2 { font-size:10px; margin-bottom:3px; }
+      .preview-banner p { font-size:11px; line-height:1.4; }
+      .grid { display:flex; flex-direction:column; gap:12px; }
+      .stage { width:100%; height:clamp(330px,48svh,470px); min-height:330px; max-height:470px; border-radius:18px; overflow:hidden; }
+      #view { width:100%; height:100%; touch-action:pan-y; }
+      .stage-label { top:11px; left:11px; font-size:9px; letter-spacing:.08em; }
+      .avatar-tag { top:9px; right:9px; padding:5px 7px; font-size:9px; }
+      .stage-hands { left:9px; right:9px; bottom:9px; gap:6px; }
+      .stage-hand { padding:6px 8px; border-radius:9px; font-size:9px; letter-spacing:.03em; }
+      /* A small live camera tile confirms that the phone camera is actually feeding the tracker. */
+      .hidden-video { position:absolute; top:43px; right:9px; left:auto; bottom:auto; z-index:5; display:block; width:86px; height:112px; opacity:1; pointer-events:none; object-fit:cover; transform:scaleX(-1); border:2px solid rgba(255,255,255,.92); border-radius:12px; background:#e8e4ef; box-shadow:0 5px 18px rgba(31,25,48,.2); }
+      .side { width:100%; padding:15px; gap:13px; border-radius:18px; }
+      .side h2 { font-size:15px; }
+      .side .muted { font-size:12px; line-height:1.45; margin:4px 0 0; }
+      .actions { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(90px,.7fr); gap:8px; }
+      .btn { min-height:48px; border-radius:13px; padding:12px 10px; font-size:14px; touch-action:manipulation; }
+      .status { min-height:42px; padding:10px; font-size:12px; overflow-wrap:anywhere; }
+      .side > div { min-width:0; }
+      .metric { padding:8px 0; font-size:12px; }
+      .hand-readout { grid-template-columns:1fr 1fr; gap:8px; }
+      .hand-card { padding:10px; border-radius:12px; }
+      .hand-card b { font-size:10px; }
+      .hand-card span { font-size:11px; }
+      .bone-key { gap:5px; }
+      .bone-key span { padding:4px 6px; font-size:9px; }
+      .note { padding:10px; font-size:11px; line-height:1.45; }
+      .foot { margin-top:12px; font-size:10px; }
+    }
+    @media (max-width:380px) {
+      .brand-logo { width:36px; height:36px; flex-basis:36px; }
+      h1 { font-size:18px; }
+      .pill { font-size:8px; padding:5px 6px; }
+      .stage { height:44svh; min-height:300px; }
+      .hidden-video { width:74px; height:96px; }
+    }
   </style>
   <script type="importmap">
     {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
@@ -211,12 +261,14 @@
     function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
     if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize,{passive:true});resize();
     let faceLandmarker=null,handLandmarker=null,stream=null,running=false,lastVideoTime=-1,lastFrame=0,frames=0,fpsStamp=performance.now(),lastInferenceAt=0;
-    const inferenceInterval=isMobile?75:0;
+    const inferenceInterval=isMobile?110:0;
     function setStatus(message,live=false){statusEl.textContent=message;dot.classList.toggle('live',live);}
     async function loadModels(){
-      setStatus('Loading tracking models…');
+      setStatus(isMobile?'Preparing mobile face and hand tracking…':'Loading tracking models…');
       const vision=await FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
-      const delegate='GPU';
+      // Samsung/Android devices use the CPU delegate to avoid contention between MediaPipe's
+      // GPU inference context and the Three.js WebGL renderer. Desktop keeps GPU-first.
+      const delegate=isMobile?'CPU':'GPU';
       try{
         faceLandmarker=await FaceLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',delegate},runningMode:'VIDEO',numFaces:1,outputFaceBlendshapes:true});
         handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2});
@@ -226,7 +278,7 @@
         handLandmarker=await HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task'},runningMode:'VIDEO',numHands:2});
       }
     }
-    function mapPoint(p){return [(p.x-.5)*4.8,(.5-p.y)*3.6,-(p.z||0)*2.4];}
+    function mapPoint(p){const x=isMobile?1-p.x:p.x;return [(x-.5)*4.8,(.5-p.y)*3.6,-(p.z||0)*2.4];}
     function updateFace(landmarks, blendshapes=[]){
       const attr=faceGeometry.attributes.position;
       if(!landmarks){facePoints.visible=false;avatar.visible=false;head.visible=true;faceState.textContent='Not detected';return;}
